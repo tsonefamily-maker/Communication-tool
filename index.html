@@ -132,7 +132,7 @@ dialog::backdrop{background:rgba(20,0,10,.6)}
 </head>
 <body>
 <div class="wrap" id="joinView">
-  <header><h1>食卓トークゲーム<small>みんなのスマホでつながる版（v6）</small></h1></header>
+  <header><h1>食卓トークゲーム<small>みんなのスマホでつながる版（v7）</small></h1></header>
   <div class="join">
     <div class="box">
       <h2>あなたの名前</h2>
@@ -404,6 +404,7 @@ function render(){
   renderMem();renderTen();renderRand();
 }
 function renderMem(){
+  const own=R.owner===me;$('delRoom').style.display=own?'':'none';if(!own)$('delMsg').textContent='';
   const o=order();
   $('mem').innerHTML=o.map(u=>`<div><span>${esc(nm(u))}${u==me?'（自分）':''}</span>${u==me?'':`<button type="button" data-rm="${esc(u)}">外す</button>`}</div>`).join('');
 }
@@ -438,6 +439,7 @@ $('mem').onclick=e=>{const u=e.target.dataset.rm;if(u)rRef.child('members/'+u).r
 $('resetPts').onclick=()=>{rRef.child('pts').remove();$('resetPts').textContent='リセットしました'};
 let delArm=0;
 $('delRoom').onclick=()=>{
+  if(R.owner!==me)return;
   if(Date.now()-delArm>4000){delArm=Date.now();$('delMsg').textContent='もう一度押すと、この部屋が削除されて全員が最初の画面に戻ります';return}
   const c=code;$('dlg').close();rRef.off();code=null;
   rRef.remove().catch(e=>{$('jErr').textContent='削除できませんでした：'+(e&&e.message||e)});
