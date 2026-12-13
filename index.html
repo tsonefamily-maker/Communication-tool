@@ -120,6 +120,8 @@ dialog::backdrop{background:rgba(20,0,10,.6)}
 .mstop{min-height:240px;border-radius:22px;font-size:40px;background:var(--hot);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;touch-action:manipulation}.mstop small{font-size:15px}
 .tres div.me{outline:3px solid var(--hot)}
 .mstop:disabled{background:#8a6a76;font-size:28px}
+.rbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg2);border-radius:999px;padding:4px 4px 4px 16px}
+.exit{background:var(--ink);color:var(--cink);font-size:14px;min-height:40px;flex:none}
 .qr{background:#fff;border-radius:18px;padding:14px;display:flex;justify-content:center}.qr svg{width:min(240px,100%);height:auto}
 .inv{word-break:break-all;font-size:13px}
 .mem{display:flex;flex-direction:column;gap:6px}
@@ -130,7 +132,7 @@ dialog::backdrop{background:rgba(20,0,10,.6)}
 </head>
 <body>
 <div class="wrap" id="joinView">
-  <header><h1>食卓トークゲーム<small>みんなのスマホでつながる版（v5）</small></h1></header>
+  <header><h1>食卓トークゲーム<small>みんなのスマホでつながる版（v6）</small></h1></header>
   <div class="join">
     <div class="box">
       <h2>あなたの名前</h2>
@@ -156,9 +158,10 @@ dialog::backdrop{background:rgba(20,0,10,.6)}
 
 <div class="wrap" id="gameView" style="display:none">
   <header>
-    <h1>食卓トークゲーム<small class="roomtag">合言葉 <b id="rCode"></b>　<span class="conn" id="conn"></span></small></h1>
+    <h1>食卓トークゲーム<small>みんなのスマホでつながる版</small></h1>
     <div class="hbtns"><button class="order" id="ordBtn" type="button">順番決め</button><button class="ghost" id="setBtn" type="button">招待</button></div>
   </header>
+  <div class="rbar"><span class="roomtag">合言葉 <b id="rCode"></b>　<span class="conn" id="conn"></span></span><button class="exit" id="leave2" type="button">部屋を出る</button></div>
   <nav class="tabs" id="tabs" aria-label="モード"></nav>
   <div class="lv" id="lv" role="group" aria-label="深さ"></div>
   <div class="turn" id="turn" aria-label="順番"></div>
@@ -441,6 +444,7 @@ $('delRoom').onclick=()=>{
   LS.del('lt_code');LS.del('lt_me_'+c);try{history.replaceState(null,'',location.pathname)}catch(e){}
   plainJoin();$('gameView').style.display='none';$('joinView').style.display='';$('jErr').textContent='部屋 '+c+' を削除しました';$('delMsg').textContent='';
 };
+$('leave2').onclick=()=>$('leave').onclick();
 $('leave').onclick=()=>{const c=code;$('dlg').close();rRef.off();code=null;rRef.child('members/'+me).remove();LS.del('lt_code');LS.del('lt_me_'+c);try{history.replaceState(null,'',location.pathname)}catch(e){}plainJoin();$('gameView').style.display='none';$('joinView').style.display='';$('jErr').textContent='部屋を出ました'};
 
 /* ---- order dialog ---- */
