@@ -119,6 +119,8 @@ dialog::backdrop{background:rgba(20,0,10,.6)}
 .conn{font-size:12px;color:var(--mut)}
 .mstop{min-height:240px;border-radius:22px;font-size:40px;background:var(--hot);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;touch-action:manipulation}.mstop small{font-size:15px}
 .tres div.me{outline:3px solid var(--hot)}
+.qr{background:#fff;border-radius:18px;padding:14px;display:flex;justify-content:center}.qr svg{width:min(240px,100%);height:auto}
+.inv{word-break:break-all;font-size:13px}
 .mem{display:flex;flex-direction:column;gap:6px}
 .mem div{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:6px 6px 6px 14px;font-weight:700}
 .mem div span{flex:1}
@@ -133,7 +135,12 @@ dialog::backdrop{background:rgba(20,0,10,.6)}
       <h2>あなたの名前</h2>
       <input id="jName" maxlength="12" placeholder="例：たろう" autocomplete="off">
     </div>
-    <div class="box">
+    <div class="box" id="jInv" style="display:none">
+      <h2>招待されています</h2>
+      <p>合言葉 <b id="jInvCode"></b> の部屋です。名前を入れて「参加する」を押してください。</p>
+      <button class="main" id="jInvGo" type="button">参加する</button>
+    </div>
+    <div class="box" id="jManual">
       <h2>部屋に入る</h2>
       <p>幹事から聞いた4けたの合言葉を入れてください。</p>
       <input id="jCode" class="code" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off">
@@ -148,7 +155,7 @@ dialog::backdrop{background:rgba(20,0,10,.6)}
 <div class="wrap" id="gameView" style="display:none">
   <header>
     <h1>食卓トークゲーム<small class="roomtag">合言葉 <b id="rCode"></b>　<span class="conn" id="conn"></span></small></h1>
-    <div class="hbtns"><button class="order" id="ordBtn" type="button">順番決め</button><button class="ghost" id="setBtn" type="button">メンバー</button></div>
+    <div class="hbtns"><button class="order" id="ordBtn" type="button">順番決め</button><button class="ghost" id="setBtn" type="button">招待</button></div>
   </header>
   <nav class="tabs" id="tabs" aria-label="モード"></nav>
   <div class="lv" id="lv" role="group" aria-label="深さ"></div>
@@ -186,8 +193,14 @@ dialog::backdrop{background:rgba(20,0,10,.6)}
 
 <dialog id="dlg">
   <div class="dlg">
-    <h2>部屋のメンバー</h2>
-    <p>合言葉 <b id="dCode"></b> を伝えると、他の人も入れます。帰った人は「外す」で順番から外せます。</p>
+    <h2>みんなを招待</h2>
+    <p>このQRコードをスマホのカメラで読み取るか、招待リンクを送ると、名前を入れるだけで参加できます。</p>
+    <div class="qr" id="qr"></div>
+    <div class="row"><button class="sub2" id="shareBtn" type="button">招待リンクを送る</button><button class="sub2" id="copyBtn" type="button">リンクをコピー</button></div>
+    <p class="inv" id="invUrl"></p>
+    <p>合言葉 <b id="dCode"></b> を入力して入ることもできます。</p>
+    <h2 style="font-size:18px">部屋のメンバー</h2>
+    <p>帰った人は「外す」で順番から外せます。</p>
     <div class="mem" id="mem"></div>
     <button class="sub2" id="resetPts" type="button">ポイントをリセット</button>
     <button class="sub2" id="leave" type="button">この部屋から出る</button>
@@ -230,6 +243,7 @@ dialog::backdrop{background:rgba(20,0,10,.6)}
 <script src="firebase-app-compat.js"></script>
 <script src="firebase-database-compat.js"></script>
 <script src="config.js"></script>
+<script src="qrcode.js"></script>
 <script>
 {
 const MODES=[
@@ -292,6 +306,17 @@ let code=null,me=null,R={},rRef=null,used={};
 const rid=()=>Math.random().toString(36).slice(2,10);
 $('jName').value=LS.get('lt_name')||'';
 $('jCode').value=LS.get('lt_code')||'';
+const qRoom=(new URLSearchParams(location.search).get('room')||'').replace(/\D/g,'').slice(0,4);
+if(qRoom.length==4){$('jCode').value=qRoom;$('jInvCode').textContent=qRoom;$('jInv').style.display='';$('jManual').style.display='none';$('jMake').style.display='none';document.querySelector('.or').style.display='none'}
+$('jInvGo').onclick=()=>enter(qRoom,false);
+const invUrl=c=>location.origin+location.pathname+'?room='+c;
+function showInvite(){
+  const u=invUrl(code);$('invUrl').textContent=u;
+  try{const q=qrcode(0,'M');q.addData(u);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){$('qr').textContent='QRコードを表示できませんでした'}
+  $('shareBtn').style.display=navigator.share?'':'none';
+}
+$('shareBtn').onclick=()=>{navigator.share({title:'食卓トークゲーム',text:'合言葉 '+code+' の部屋に参加してね',url:invUrl(code)}).catch(()=>{})};
+$('copyBtn').onclick=()=>{const u=invUrl(code);(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{$('copyBtn').textContent='コピーしました'},()=>{$('copyBtn').textContent='長押しでコピー'});setTimeout(()=>$('copyBtn').textContent='リンクをコピー',1500)};
 
 async function enter(c,make){
   audioOn();
@@ -309,6 +334,8 @@ async function enter(c,make){
     code=c;rRef=ref;
     $('joinView').style.display='none';$('gameView').style.display='';
     $('rCode').textContent=c;$('dCode').textContent=c;
+    try{history.replaceState(null,'','?room='+c)}catch(e){}
+    if(make){showInvite();setTimeout(()=>{renderMem();$('dlg').showModal()},300)}
     ref.on('value',s=>{R=s.val()||{};render()});
     db.ref('.info/connected').on('value',s=>{$('conn').textContent=s.val()?'● 接続OK':'○ 接続中…'});
   }catch(e){$('jErr').textContent='つなげませんでした：'+(e&&e.message||e)}
@@ -391,11 +418,11 @@ $('guessers').onclick=e=>{
 };
 
 /* ---- members ---- */
-$('setBtn').onclick=()=>{renderMem();$('dlg').showModal()};
+$('setBtn').onclick=()=>{showInvite();renderMem();$('dlg').showModal()};
 $('dClose').onclick=()=>$('dlg').close();
 $('mem').onclick=e=>{const u=e.target.dataset.rm;if(u)rRef.child('members/'+u).remove()};
 $('resetPts').onclick=()=>{rRef.child('pts').remove();$('resetPts').textContent='リセットしました'};
-$('leave').onclick=()=>{rRef.child('members/'+me).remove();$('dlg').close()};
+$('leave').onclick=()=>{rRef.child('members/'+me).remove();$('dlg').close();try{history.replaceState(null,'',location.pathname)}catch(e){}};
 
 /* ---- order dialog ---- */
 function oTab(m){omode=m;document.querySelectorAll('#otabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o==m));
@@ -474,7 +501,7 @@ function renderTen(){
 }
 
 /* auto-rejoin */
-const c0=LS.get('lt_code');
+const c0=qRoom.length==4?qRoom:LS.get('lt_code');
 if(db&&c0&&LS.get('lt_me_'+c0)&&LS.get('lt_name')&&location.search.indexOf('new')<0){
   db.ref('rooms/'+c0+'/members/'+LS.get('lt_me_'+c0)).once('value').then(s=>{if(s.exists())enter(c0,false)}).catch(()=>{});
 }
