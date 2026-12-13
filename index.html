@@ -140,6 +140,7 @@ dialog::backdrop{background:rgba(20,0,10,.6)}
       <h2>招待されています</h2>
       <p>合言葉 <b id="jInvCode"></b> の部屋です。名前を入れて「参加する」を押してください。</p>
       <button class="main" id="jInvGo" type="button">参加する</button>
+      <button class="sub2" id="jInvNo" type="button" style="background:#f6c9b8;color:var(--cink)">ほかの部屋に入る・新しく作る</button>
     </div>
     <div class="box" id="jManual">
       <h2>部屋に入る</h2>
@@ -204,7 +205,7 @@ dialog::backdrop{background:rgba(20,0,10,.6)}
     <p>帰った人は「外す」で順番から外せます。</p>
     <div class="mem" id="mem"></div>
     <button class="sub2" id="resetPts" type="button">ポイントをリセット</button>
-    <button class="sub2" id="leave" type="button">この部屋から出る</button>
+    <button class="sub2" id="leave" type="button">部屋を出る（最初の画面へ）</button>
     <button class="main" id="dClose" type="button">OK</button>
   </div>
 </dialog>
@@ -310,6 +311,8 @@ $('jCode').value=LS.get('lt_code')||'';
 const qRoom=(new URLSearchParams(location.search).get('room')||'').replace(/\D/g,'').slice(0,4);
 if(qRoom.length==4){$('jCode').value=qRoom;$('jInvCode').textContent=qRoom;$('jInv').style.display='';$('jManual').style.display='none';$('jMake').style.display='none';document.querySelector('.or').style.display='none'}
 $('jInvGo').onclick=()=>enter(qRoom,false);
+function plainJoin(){$('jInv').style.display='none';$('jManual').style.display='';$('jMake').style.display='';document.querySelector('.or').style.display='';$('jCode').value=''}
+$('jInvNo').onclick=()=>{plainJoin();try{history.replaceState(null,'',location.pathname)}catch(e){}};
 const invUrl=c=>location.origin+location.pathname+'?room='+c;
 function showInvite(){
   const u=invUrl(code);$('invUrl').textContent=u;
@@ -423,7 +426,7 @@ $('setBtn').onclick=()=>{showInvite();renderMem();$('dlg').showModal()};
 $('dClose').onclick=()=>$('dlg').close();
 $('mem').onclick=e=>{const u=e.target.dataset.rm;if(u)rRef.child('members/'+u).remove()};
 $('resetPts').onclick=()=>{rRef.child('pts').remove();$('resetPts').textContent='リセットしました'};
-$('leave').onclick=()=>{rRef.child('members/'+me).remove();$('dlg').close();try{history.replaceState(null,'',location.pathname)}catch(e){}};
+$('leave').onclick=()=>{const c=code;$('dlg').close();rRef.off();code=null;rRef.child('members/'+me).remove();LS.del('lt_code');LS.del('lt_me_'+c);try{history.replaceState(null,'',location.pathname)}catch(e){}plainJoin();$('gameView').style.display='none';$('joinView').style.display='';$('jErr').textContent='部屋を出ました'};
 
 /* ---- order dialog ---- */
 function oTab(m){omode=m;document.querySelectorAll('#otabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o==m));
