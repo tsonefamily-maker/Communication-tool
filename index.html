@@ -130,7 +130,7 @@ dialog::backdrop{background:rgba(20,0,10,.6)}
 </head>
 <body>
 <div class="wrap" id="joinView">
-  <header><h1>食卓トークゲーム<small>みんなのスマホでつながる版</small></h1></header>
+  <header><h1>食卓トークゲーム<small>みんなのスマホでつながる版（v5）</small></h1></header>
   <div class="join">
     <div class="box">
       <h2>あなたの名前</h2>
@@ -206,6 +206,8 @@ dialog::backdrop{background:rgba(20,0,10,.6)}
     <div class="mem" id="mem"></div>
     <button class="sub2" id="resetPts" type="button">ポイントをリセット</button>
     <button class="sub2" id="leave" type="button">部屋を出る（最初の画面へ）</button>
+    <button class="sub2" id="delRoom" type="button" style="background:#c0203f;color:#fff">部屋を削除する（全員が退出）</button>
+    <p id="delMsg"></p>
     <button class="main" id="dClose" type="button">OK</button>
   </div>
 </dialog>
@@ -332,7 +334,7 @@ async function enter(c,make){
   try{
     const ref=db.ref('rooms/'+c);
     if(!make){const ex=await ref.child('at').once('value');if(!ex.exists()){$('jErr').textContent='その合言葉の部屋が見つかりません';return}}
-    else await ref.update({at:now()});
+    else await ref.update({at:now(),owner:LS.get('lt_me_'+c)||(LS.set('lt_me_'+c,rid()),LS.get('lt_me_'+c))});
     me=LS.get('lt_me_'+c)||rid();LS.set('lt_me_'+c,me);LS.set('lt_name',n);LS.set('lt_code',c);
     await ref.child('members/'+me).update({n,at:now()});
     code=c;rRef=ref;
@@ -347,9 +349,14 @@ async function enter(c,make){
 $('jJoin').onclick=()=>enter($('jCode').value.trim(),false);
 $('jMake').onclick=async()=>{
   if(!db){$('jErr').textContent='まだ準備中です（Firebaseの設定が入っていません）';return}
-  let c;for(let i=0;i<20;i++){c=String(Math.floor(1000+Math.random()*9000));try{const s=await db.ref('rooms/'+c+'/at').once('value');if(!s.exists()||now()-s.val()>864e5)break}catch(e){break}}
-  if(c){try{await db.ref('rooms/'+c).remove()}catch(e){}}
-  enter(c,true);
+  if(!$('jName').value.trim()){$('jErr').textContent='名前を入れてください';return}
+  $('jErr').textContent='部屋を作っています…';$('jMake').disabled=true;
+  try{
+    let c;for(let i=0;i<20;i++){c=String(Math.floor(1000+Math.random()*9000));const s=await db.ref('rooms/'+c+'/at').once('value');if(!s.exists()||now()-s.val()>864e5)break}
+    await db.ref('rooms/'+c).remove();
+    await enter(c,true);
+  }catch(e){$('jErr').textContent='部屋を作れませんでした：'+(e&&e.message||e)}
+  $('jMake').disabled=false;
 };
 
 /* ---- derived state ---- */
@@ -366,7 +373,7 @@ const st=()=>R.st||{mode:'talk',lv:0,ti:0};
 let lastN=null,omode='ten';
 function render(){
   if(!mem()[me]){ // removed by someone
-    if(code){rRef.off();code=null;$('gameView').style.display='none';$('joinView').style.display='';$('jErr').textContent='部屋から外されました。もう一度入れます。'}
+    if(code){const c=code;rRef.off();code=null;LS.del('lt_code');try{history.replaceState(null,'',location.pathname)}catch(e){}plainJoin();$('gameView').style.display='none';$('joinView').style.display='';$('jErr').textContent=R.at?'部屋から外されました。もう一度入れます。':'部屋 '+c+' は削除されました'}
     return;
   }
   const S=st(),o=order();
@@ -426,6 +433,14 @@ $('setBtn').onclick=()=>{showInvite();renderMem();$('dlg').showModal()};
 $('dClose').onclick=()=>$('dlg').close();
 $('mem').onclick=e=>{const u=e.target.dataset.rm;if(u)rRef.child('members/'+u).remove()};
 $('resetPts').onclick=()=>{rRef.child('pts').remove();$('resetPts').textContent='リセットしました'};
+let delArm=0;
+$('delRoom').onclick=()=>{
+  if(Date.now()-delArm>4000){delArm=Date.now();$('delMsg').textContent='もう一度押すと、この部屋が削除されて全員が最初の画面に戻ります';return}
+  const c=code;$('dlg').close();rRef.off();code=null;
+  rRef.remove().catch(e=>{$('jErr').textContent='削除できませんでした：'+(e&&e.message||e)});
+  LS.del('lt_code');LS.del('lt_me_'+c);try{history.replaceState(null,'',location.pathname)}catch(e){}
+  plainJoin();$('gameView').style.display='none';$('joinView').style.display='';$('jErr').textContent='部屋 '+c+' を削除しました';$('delMsg').textContent='';
+};
 $('leave').onclick=()=>{const c=code;$('dlg').close();rRef.off();code=null;rRef.child('members/'+me).remove();LS.del('lt_code');LS.del('lt_me_'+c);try{history.replaceState(null,'',location.pathname)}catch(e){}plainJoin();$('gameView').style.display='none';$('joinView').style.display='';$('jErr').textContent='部屋を出ました'};
 
 /* ---- order dialog ---- */
