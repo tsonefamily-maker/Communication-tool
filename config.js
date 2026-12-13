@@ -1,0 +1,9 @@
+window.FB_CONFIG={
+  apiKey:"AIzaSyDsSidfeSfwlNV_33FqMtYl2wIHIcKIS1o",
+  authDomain:"communication-tool-c3c7d.firebaseapp.com",
+  databaseURL:"https://communication-tool-c3c7d-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:"communication-tool-c3c7d",
+  storageBucket:"communication-tool-c3c7d.firebasestorage.app",
+  messagingSenderId:"810796349978",
+  appId:"1:810796349978:web:084aa1e318918239cd2fa3"
+};

@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>食卓トークゲーム（みんなで）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#5a1838,#2a0a1b);--bg2:light-dark(#6e2145,#3b1027);--card:light-dark(#ffe3d3,#ffd9c4);--cink:#3a0f22;--ink:#fff3ec;--mut:light-dark(#f3c6d6,#d9a4ba);--acc:#ffd23f;--hot:#ff7a59}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;overflow-x:clip;min-height:100dvh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:14px 16px 28px;display:flex;flex-direction:column;gap:14px;min-height:100dvh}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:clamp(18px,5vw,22px);white-space:nowrap;line-height:1.1;margin:0;font-weight:900;letter-spacing:.02em}
+h1 small{display:block;white-space:normal;font-size:12px;font-weight:500;color:var(--mut);margin-top:3px}
+.ghost{background:var(--bg2);color:var(--ink);font-size:14px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.tabs button{flex:none;background:var(--bg2);color:var(--mut);font-size:14px}
+.tabs button[aria-pressed=true]{background:var(--acc);color:var(--cink)}
+.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--bg2);border-radius:999px;padding:4px;gap:4px}
+.lv button{background:none;color:var(--mut);font-size:14px;min-height:38px;padding:0 6px}
+.lv button[aria-pressed=true]{background:var(--ink);color:var(--cink)}
+.turn{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.turn span{flex:none;padding:5px 12px;border-radius:999px;background:var(--bg2);color:var(--mut);font-size:14px;font-weight:700}
+.turn span.on{background:var(--hot);color:#fff}
+.turn span b{font-size:12px;margin-left:4px;color:var(--acc)}
+.turn span.on b{color:#fff}
+.stage{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:340px}
+.card{background:var(--card);color:var(--cink);border-radius:26px;padding:26px 22px 22px;min-height:320px;display:flex;flex-direction:column;gap:14px;box-shadow:0 18px 0 -6px var(--bg2),0 24px 40px rgba(0,0,0,.25);position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;right:-50px;top:-50px;width:160px;height:160px;border-radius:50%;background:var(--acc);opacity:.55}
+.card .who{position:relative;z-index:1;font-size:15px;font-weight:700;color:#a12d55}
+.card .kind{position:relative;z-index:1;align-self:flex-start;font-size:13px;font-weight:700;background:var(--cink);color:var(--card);border-radius:999px;padding:3px 12px}
+.card .q{font-size:clamp(23px,6.4vw,32px);line-height:1.38;font-weight:900;margin:auto 0;position:relative;z-index:1}
+.card .hint{font-size:14px;color:#7a3a52;border-top:2px dashed #e7b4a3;padding-top:10px}
+.card.pop{animation:pop .42s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:translateY(16px) rotate(-2deg) scale(.96);opacity:.2}}
+@media(prefers-reduced-motion:reduce){.card.pop{animation:none}}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 0}
+.main{background:var(--acc);color:var(--cink);font-size:18px;min-height:56px}
+.main:disabled{opacity:.35;cursor:default}
+.sub{background:var(--bg2);color:var(--ink);font-size:15px}
+.deep{background:var(--hot);color:#fff;font-size:15px}
+.reveal{display:none;flex-direction:column;gap:8px;background:var(--bg2);border-radius:20px;padding:14px}
+.reveal.show{display:flex}
+.reveal p{margin:0;font-size:14px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:var(--bg);color:var(--ink);font-size:14px;min-height:40px}
+.chips button[aria-pressed=true]{background:var(--acc);color:var(--cink)}
+dialog{border:0;border-radius:24px;padding:0;width:min(520px,calc(100% - 24px));background:var(--card);color:var(--cink)}
+dialog::backdrop{background:rgba(20,0,10,.6)}
+.dlg{padding:22px;display:flex;flex-direction:column;gap:14px}
+.dlg h2{margin:0;font-size:22px}
+.dlg p{margin:0;font-size:14px;color:#7a3a52}
+.dlg input{width:100%;font-size:16px;border:2px solid #e7b4a3;background:#fff;color:var(--cink);border-radius:14px;padding:10px 12px;min-height:44px}
+.plist{display:flex;flex-direction:column;gap:8px}
+.plist div{display:flex;gap:8px;align-items:center}
+.plist button{background:#f6c9b8;color:var(--cink);padding:0 14px}
+.dlg .main{width:100%}
+.dlg .sub2{background:#f6c9b8;color:var(--cink)}
+.rules{font-size:14px;color:var(--mut);background:var(--bg2);border-radius:18px;padding:12px 16px}
+.rules summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:30px}
+.rules ul{margin:8px 0 0;padding-left:1.2em}
+.foot{font-size:13px;color:var(--mut);text-align:center}
+.hbtns{display:flex;gap:6px;flex:none}.hbtns button{padding:0 12px}
+.order{background:var(--hot);color:#fff;font-size:14px}
+.otabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#f6c9b8;border-radius:999px;padding:4px}
+.otabs button{background:none;color:var(--cink);font-size:13px;min-height:38px;padding:0 4px}
+.otabs button[aria-pressed=true]{background:var(--cink);color:var(--card)}
+.pane{display:none;flex-direction:column;gap:12px}.pane.on{display:flex}
+.wheel{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:8px 0}
+.wheel span{padding:10px 16px;border-radius:16px;background:#fff;font-weight:900;font-size:17px;border:3px solid transparent;transition:background .08s}
+.wheel span.hl{background:var(--acc);border-color:var(--cink)}
+.wheel span.done{background:var(--cink);color:var(--card)}
+.wheel span i{font-style:normal;font-size:13px;margin-right:4px;color:var(--hot)}
+.big{font-size:20px;font-weight:900;text-align:center;min-height:30px;margin:0}
+.myres{display:none;background:#fff;border-radius:20px;padding:16px;text-align:center}
+.myres.on{display:block}
+.myres b{display:block;font-size:46px;line-height:1.1;color:var(--hot)}
+.myres span{font-weight:700}
+.tin{display:flex;flex-direction:column;gap:6px}
+.tin label{display:grid;grid-template-columns:minmax(0,1fr) 7.5em;gap:8px;align-items:center;font-weight:700}
+.tin input{text-align:right}
+.cd small{font-size:16px;font-weight:700}
+.cd{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;background:var(--cink);color:var(--card);font-weight:900;text-align:center;gap:8px}
+.cd.on{display:flex}
+.cd b{font-size:min(40vw,200px);line-height:1}
+.cd span{font-size:18px}
+.cd.go{background:var(--acc);color:var(--cink)}
+.cd.go b{font-size:min(17vw,110px)}
+.mstop{min-height:240px;border-radius:22px;font-size:40px;background:var(--hot);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;touch-action:manipulation}.mstop small{font-size:15px}
+.tres div.me{outline:3px solid var(--hot)}
+.tres{display:flex;flex-direction:column;gap:6px}
+.tres div{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:8px;align-items:center;background:#fff;border-radius:14px;padding:8px 12px;font-weight:700}
+.tres div b{color:var(--hot)}
+.tres div span:last-child{font-size:14px;color:#7a3a52}
+.rule{background:#fff;border-radius:18px;padding:16px;font-size:20px;font-weight:900;text-align:center}
+.seq{display:flex;flex-wrap:wrap;gap:8px}
+.seq button{background:#fff;color:var(--cink);font-size:15px}
+.seq button.done{background:var(--cink);color:var(--card)}
+.olist{font-weight:700;font-size:15px;text-align:center;min-height:22px}
+</style>
+<style>
+.join{display:flex;flex-direction:column;gap:14px;margin:auto 0}
+.join .box{background:var(--card);color:var(--cink);border-radius:26px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.join h2{margin:0;font-size:22px}
+.join p{margin:0;font-size:14px;color:#7a3a52}
+.join input{width:100%;font-size:18px;border:2px solid #e7b4a3;background:#fff;color:var(--cink);border-radius:14px;padding:10px 12px;min-height:48px}
+.join .code{font-size:28px;letter-spacing:.3em;text-align:center}
+.join .err{color:#c0203f;font-weight:700}
+.or{text-align:center;color:var(--mut);font-size:14px}
+.roomtag{font-size:13px;color:var(--mut)}
+.roomtag b{color:var(--acc);font-size:17px;letter-spacing:.12em}
+.conn{font-size:12px;color:var(--mut)}
+.mstop{min-height:240px;border-radius:22px;font-size:40px;background:var(--hot);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;touch-action:manipulation}.mstop small{font-size:15px}
+.tres div.me{outline:3px solid var(--hot)}
+.mem{display:flex;flex-direction:column;gap:6px}
+.mem div{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:6px 6px 6px 14px;font-weight:700}
+.mem div span{flex:1}
+.mem button{background:#f6c9b8;color:var(--cink);min-height:38px;padding:0 12px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap" id="joinView">
+  <header><h1>食卓トークゲーム<small>みんなのスマホでつながる版</small></h1></header>
+  <div class="join">
+    <div class="box">
+      <h2>あなたの名前</h2>
+      <input id="jName" maxlength="12" placeholder="例：たろう" autocomplete="off">
+    </div>
+    <div class="box">
+      <h2>部屋に入る</h2>
+      <p>幹事から聞いた4けたの合言葉を入れてください。</p>
+      <input id="jCode" class="code" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off">
+      <button class="main" id="jJoin" type="button">部屋に入る</button>
+    </div>
+    <div class="or">または</div>
+    <button class="sub" id="jMake" type="button">新しい部屋を作る（幹事）</button>
+    <p class="err" id="jErr" style="text-align:center"></p>
+  </div>
+</div>
+
+<div class="wrap" id="gameView" style="display:none">
+  <header>
+    <h1>食卓トークゲーム<small class="roomtag">合言葉 <b id="rCode"></b>　<span class="conn" id="conn"></span></small></h1>
+    <div class="hbtns"><button class="order" id="ordBtn" type="button">順番決め</button><button class="ghost" id="setBtn" type="button">メンバー</button></div>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="モード"></nav>
+  <div class="lv" id="lv" role="group" aria-label="深さ"></div>
+  <div class="turn" id="turn" aria-label="順番"></div>
+  <section class="stage">
+    <article class="card" id="card" aria-live="polite">
+      <span class="kind" id="kind">トーク</span>
+      <div class="who" id="who"></div>
+      <div class="q" id="q">「カードを引く」を押してスタート！</div>
+      <div class="hint" id="hint">全員の画面に同じカードが出ます。誰が押してもOK。</div>
+    </article>
+    <div class="reveal" id="reveal">
+      <p>当たった人をタップ（+1pt）</p>
+      <div class="chips" id="guessers"></div>
+    </div>
+    <div class="row">
+      <button class="sub" id="skip" type="button">パス</button>
+      <button class="deep" id="deepBtn" type="button">深掘りする</button>
+    </div>
+    <button class="main" id="next" type="button">カードを引く</button>
+  </section>
+  <details class="rules">
+    <summary>遊び方とルール</summary>
+    <ul>
+      <li>全員が同じ合言葉で部屋に入ると、カードも順番も全員の画面に同じものが出ます。</li>
+      <li><b>トーク</b>：引いた人がお題に答える。聞いた人は「深掘りする」で1つ質問を追加。</li>
+      <li><b>もしも</b>：「もし〜なら？」に答える。理由まで話すのがコツ。</li>
+      <li><b>実は…</b>：「実は〜」から始まる小さな告白。</li>
+      <li><b>予想</b>：主役の答えを他の全員が予想してから、本人が発表。当たった人にポイント。</li>
+      <li><b>指さし</b>：「せーの」で、当てはまると思う人を一斉に指さす。</li>
+      <li>答えたくないお題は「パス」でOK。</li>
+    </ul>
+  </details>
+</div>
+
+<dialog id="dlg">
+  <div class="dlg">
+    <h2>部屋のメンバー</h2>
+    <p>合言葉 <b id="dCode"></b> を伝えると、他の人も入れます。帰った人は「外す」で順番から外せます。</p>
+    <div class="mem" id="mem"></div>
+    <button class="sub2" id="resetPts" type="button">ポイントをリセット</button>
+    <button class="sub2" id="leave" type="button">この部屋から出る</button>
+    <button class="main" id="dClose" type="button">OK</button>
+  </div>
+</dialog>
+
+<dialog id="odlg">
+  <div class="dlg">
+    <h2>話す順番をゲームで決める</h2>
+    <div class="otabs" id="otabs" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <button type="button" data-o="ten" aria-pressed="true">10秒ストップ</button>
+      <button type="button" data-o="rand" aria-pressed="false">ランダム</button>
+    </div>
+    <div class="pane on" id="p-ten">
+      <p>全員で心の中で10秒数えて、自分のスマホの「ストップ」を押します。タイムは全員そろったら、みんなの画面に発表されます。10秒から一番遠かった人から話します。</p>
+      <div class="otabs" id="tmode" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+        <button type="button" data-tm="sync" aria-pressed="true">一斉スタート</button>
+        <button type="button" data-tm="solo" aria-pressed="false">各自スタート</button>
+      </div>
+      <p id="tmdesc"></p>
+      <div class="cd" id="cd" aria-live="assertive"><b id="cdn"></b><span id="cds"></span></div>
+      <button class="mstop" id="tstop" type="button" style="display:none">ストップ<small id="tstopName"></small></button>
+      <button class="main" id="tready" type="button" style="display:none">準備OK（自分のスタート）</button>
+      <div class="tres" id="tlist"></div>
+      <p class="big" id="tmsg"></p>
+      <div class="tres" id="tres"></div>
+      <button class="main" id="tstart" type="button">全員でスタート</button>
+    </div>
+    <div class="pane" id="p-rand">
+      <p>ボタンを押すと、ランダムに順番が決まって全員の画面に出ます。</p>
+      <div class="tres" id="rres"></div>
+      <button class="main" id="rgo" type="button">ランダムで決める</button>
+    </div>
+    <button class="main" id="oApply" type="button" disabled>この順番で始める</button>
+    <button class="sub2" id="oClose" type="button">閉じる</button>
+  </div>
+</dialog>
+
+<script src="firebase-app-compat.js"></script>
+<script src="firebase-database-compat.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const MODES=[
+ {id:'talk',name:'トーク',hint:'答えたら、聞いた人が「深掘りする」で1つ質問を。'},
+ {id:'moshi',name:'もしも',hint:'理由まで話すと盛り上がります。'},
+ {id:'jitsu',name:'実は…',hint:'「実は…」から話し始めてください。'},
+ {id:'yosou',name:'予想',hint:'主役以外の全員が答えを予想してから、本人が発表！'},
+ {id:'yubi',name:'指さし',hint:'「せーの！」で当てはまる人を一斉に指さす。'}
+];
+const LV=['軽め','ふつう','深め'];
+const Q={
+talk:[
+['最近ちょっと嬉しかったことは？','朝ごはんは何派？こだわりはある？','今いちばん行きたい場所は？','最近ハマっている食べ物は？','休日の理想の過ごし方は？','子どもの頃の好きな遊びは？','カラオケの十八番は？','最近見て良かった動画・映画・ドラマは？','ついつい買ってしまうものは？','自分を動物に例えると？','人生最高のごはんは？','今年いちばん笑った出来事は？','家でいちばん落ち着く場所は？','密かに得意なことは？','最近やめたこと、始めたことは？'],
+['人生で一番影響を受けた人は？','これまでで一番の失敗談は？','10年前の自分に一言いうなら？','自分の性格で好きなところは？','最近、価値観が変わった出来事は？','仕事（勉強）で一番やりがいを感じる瞬間は？','人からよく言われる意外な一言は？','学生時代の自分はどんなキャラだった？','今年中にやってみたいことは？','元気がない時の立て直し方は？','人生のターニングポイントは？','最近、誰かに感謝したことは？','ずっと続けていることは？','自分ルールを1つ教えて','褒められて一番嬉しかった言葉は？'],
+['今、本気で叶えたい夢は？','人生で一番つらかった時、何が支えになった？','自分の中でまだ誰にも言っていない目標は？','大切にしている価値観を1つ挙げるなら？','どんな人として覚えられたい？','怖いけど挑戦したいことは？','最近、自分の弱さを感じた瞬間は？','今の自分に点数をつけるなら何点？理由は？','人生で後悔していることと、そこから学んだことは？','10年後、どんな毎日を送っていたい？','自分を変えた一言は？','人に頼るのは得意？苦手？','本当の自分を一番知っているのは誰？','今いちばん大事にしたい人間関係は？','もし明日から1年自由なら、何をする？']
+],
+moshi:[
+['もし1日だけ透明人間になれたら？','もし宝くじで1億円当たったら、最初に何をする？','もし無人島に1つだけ持っていけるなら？','もし動物と話せたら、どの動物と話したい？','もし一生1種類の料理しか食べられないなら？','もし好きな時代にタイムスリップできたら？','もし明日から別の名前になるなら？','もし1つだけ超能力がもらえるなら？','もし家に専属シェフがいたら毎日何を頼む？','もしどこにでも住めるなら、どこに住む？','もし有名人と1日入れ替われるなら誰？','もし自分のお店を出すなら何屋？'],
+['もし今の仕事をしていなかったら、何をしていた？','もし過去の自分に1つだけアドバイスできるなら？','もし1か月休みがもらえたら何をする？','もし自分の伝記が出るならタイトルは？','もし1年だけ別の国で暮らすならどこ？なぜ？','もし子どもの頃の夢が叶っていたら、今どうなってた？','もし自分が社長になったら、どんな会社にする？','もしこのメンバーで旅行するならどこ？役割は？','もし自分の取扱説明書があったら、注意書きは？','もし1つだけ習い事を始めるなら？','もし人生をやり直せるなら、どこからやり直す？','もし自分の分身がいたら、何を任せる？'],
+['もしお金の心配が一切なかったら、どう生きる？','もし余命1年と言われたら、何をする？','もし人生で1つだけ記憶を残せるなら、どの瞬間？','もし誰にも評価されないとしても続けたいことは？','もし失敗しないとわかっていたら挑戦したいことは？','もし大切な人に手紙を1通書くなら誰に何を？','もし過去の誰かに謝れるとしたら？','もし今日が人生最後の食事会だったら、みんなに何を伝える？','もし自分の一番の才能を人に分けられるなら、何を分ける？','もし10年後の自分に会えたら、何を聞きたい？']
+],
+jitsu:[
+['実は苦手な食べ物は…','実はこっそり集めているものは…','実はちょっと自慢できることは…','実は最近ハマっていることは…','実は昔こんな習い事をしていた…','実はみんなに言ってない小さな癖は…','実は意外と得意なことは…','実はこういう音楽が好き…','実は子どもの頃の夢は…','実は今日ちょっと楽しみにしていたのは…'],
+['実は最近悩んでいることは…','実は人に言えない小さな失敗は…','実は昔の自分はこうだった…','実は憧れている人は…','実は第一印象と違うと言われるところは…','実はこっそり努力していることは…','実はちょっと緊張する場面は…','実は諦めた夢がある…','実は人見知りな一面がある（ない）…','実はここにいる誰かに感謝していることは…'],
+['実はずっと抱えている不安は…','実は人生で一番泣いたのは…','実は本当はこうなりたいと思っている…','実は自分の中で変えたいところは…','実は誰かに認めてほしいと思っていることは…','実は人生を変えた出会いは…','実は一度だけ本気で逃げ出したくなったのは…','実は自分のことを好きになれた瞬間は…','実はまだ誰にも話したことのない夢は…','実はここにいるみんなに伝えたいことは…']
+],
+yosou:[
+['{n}さんの好きなおにぎりの具は？','{n}さんが無人島に持っていくものは？','{n}さんの休日の起きる時間は？','{n}さんがカラオケで最初に歌う曲は？','{n}さんが今いちばん欲しいものは？','{n}さんの好きな季節は？','{n}さんが1億円当たったら最初にすることは？','{n}さんの得意料理は？','{n}さんの子どもの頃のあだ名は？','{n}さんが朝食べるのはごはん？パン？','{n}さんが行きたい国は？','{n}さんのスマホでいちばん使うアプリは？'],
+['{n}さんが一番ストレス発散になることは？','{n}さんが子どもの頃なりたかった職業は？','{n}さんが人生で一番頑張った時期は？','{n}さんが落ち込んだ時に聞く曲・見るものは？','{n}さんの譲れないこだわりは？','{n}さんが一番尊敬している人は？','{n}さんが最近始めたいと思っていることは？','{n}さんがこのメンバーの中で一番話しやすい人は？','{n}さんが苦手なタイプの人は？','{n}さんが褒められると一番嬉しいポイントは？','{n}さんの性格を一言で表すと？（本人の自己評価を当てる）','{n}さんが1か月休みがあったら行く場所は？'],
+['{n}さんが人生で一番大切にしている価値観は？','{n}さんが今いちばん叶えたい夢は？','{n}さんが人生で一番影響を受けた出来事は？','{n}さんが自分の一番の長所だと思っているところは？','{n}さんが10年後に住んでいたい場所は？','{n}さんが最近一番感動したことは？','{n}さんが「自分らしい」と感じる瞬間は？','{n}さんが人生でやり直したい瞬間は？','{n}さんが一番幸せを感じる時間は？','{n}さんがこのメンバーに一番伝えたいことは？']
+],
+yubi:[
+['この中で一番、怒ると怖そうな人は？','この中で一番、無人島で生き残れそうな人は？','この中で一番、朝が弱そうな人は？','この中で一番、方向音痴そうな人は？','この中で一番、モテそうな人は？','この中で一番、隠れた才能がありそうな人は？','この中で一番、有名人になりそうな人は？','この中で一番、料理が上手そうな人は？','この中で一番、泣き上戸そうな人は？','この中で一番、サプライズが上手そうな人は？'],
+['この中で一番、頼りになる人は？','この中で一番、秘密を守れそうな人は？','この中で一番、社長になりそうな人は？','この中で一番、第一印象と違った人は？','この中で一番、話を聞くのが上手な人は？','この中で一番、ピンチに強そうな人は？','この中で一番、昔やんちゃだったっぽい人は？','この中で一番、優しい嘘をつけそうな人は？','この中で一番、一緒に旅行したい人は？','この中で一番、努力家な人は？'],
+['この中で一番、本当は寂しがり屋そうな人は？','この中で一番、人生相談したい人は？','この中で一番、大きな夢を叶えそうな人は？','この中で一番、もっと知りたいと思う人は？','この中で一番、自分に厳しそうな人は？','この中で一番、周りをよく見ている人は？','この中で一番、10年後も変わらなそうな人は？','この中で一番、感謝を伝えたい人は？','この中で一番、本音を聞いてみたい人は？','この中で一番、一緒にいて安心する人は？']
+]};
+const DEEP=['それはなぜ？','一番最初のきっかけは？','その時、どんな気持ちだった？','具体的なエピソードを1つ教えて','それを知っている人は他にいる？','もし今もう一度選べるなら？','そこから学んだことは？','周りの人はどう反応した？','それを一言で表すと？','今の自分につながっていることはある？','その話、誰かに似てる？','一番印象に残っている場面は？'];
+
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+/* ---- sound ---- */
+let ac=null;
+function beep(f,ms){try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='square';g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+ms/1000)}catch(e){}}
+function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+function audioOn(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}}
+
+/* ---- firebase ---- */
+let db=null,off=0;
+try{
+  if(!window.FB_CONFIG||!window.FB_CONFIG.databaseURL)throw new Error('config');
+  firebase.initializeApp(window.FB_CONFIG);db=firebase.database();
+  db.ref('.info/serverTimeOffset').on('value',s=>{off=s.val()||0});
+}catch(e){$('jErr').textContent='まだ準備中です（Firebaseの設定が入っていません）'}
+const now=()=>Date.now()+off;
+
+let code=null,me=null,R={},rRef=null,used={};
+const rid=()=>Math.random().toString(36).slice(2,10);
+$('jName').value=LS.get('lt_name')||'';
+$('jCode').value=LS.get('lt_code')||'';
+
+async function enter(c,make){
+  audioOn();
+  const n=$('jName').value.trim().slice(0,12);
+  if(!n){$('jErr').textContent='名前を入れてください';return}
+  if(!db){$('jErr').textContent='まだ準備中です（Firebaseの設定が入っていません）';return}
+  if(!/^\d{4}$/.test(c)){$('jErr').textContent='合言葉は4けたの数字です';return}
+  $('jErr').textContent='つないでいます…';
+  try{
+    const ref=db.ref('rooms/'+c);
+    if(!make){const ex=await ref.child('at').once('value');if(!ex.exists()){$('jErr').textContent='その合言葉の部屋が見つかりません';return}}
+    else await ref.update({at:now()});
+    me=LS.get('lt_me_'+c)||rid();LS.set('lt_me_'+c,me);LS.set('lt_name',n);LS.set('lt_code',c);
+    await ref.child('members/'+me).update({n,at:now()});
+    code=c;rRef=ref;
+    $('joinView').style.display='none';$('gameView').style.display='';
+    $('rCode').textContent=c;$('dCode').textContent=c;
+    ref.on('value',s=>{R=s.val()||{};render()});
+    db.ref('.info/connected').on('value',s=>{$('conn').textContent=s.val()?'● 接続OK':'○ 接続中…'});
+  }catch(e){$('jErr').textContent='つなげませんでした：'+(e&&e.message||e)}
+}
+$('jJoin').onclick=()=>enter($('jCode').value.trim(),false);
+$('jMake').onclick=async()=>{
+  if(!db){$('jErr').textContent='まだ準備中です（Firebaseの設定が入っていません）';return}
+  let c;for(let i=0;i<20;i++){c=String(Math.floor(1000+Math.random()*9000));try{const s=await db.ref('rooms/'+c+'/at').once('value');if(!s.exists()||now()-s.val()>864e5)break}catch(e){break}}
+  if(c){try{await db.ref('rooms/'+c).remove()}catch(e){}}
+  enter(c,true);
+};
+
+/* ---- derived state ---- */
+const mem=()=>R.members||{};
+const nm=u=>(mem()[u]&&mem()[u].n)||'？';
+function order(){
+  const m=mem(),o=(R.order||[]).filter(u=>m[u]);
+  Object.keys(m).sort((a,b)=>(m[a].at||0)-(m[b].at||0)).forEach(u=>{if(!o.includes(u))o.push(u)});
+  return o;
+}
+const st=()=>R.st||{mode:'talk',lv:0,ti:0};
+
+/* ---- render ---- */
+let lastN=null,omode='ten';
+function render(){
+  if(!mem()[me]){ // removed by someone
+    if(code){rRef.off();code=null;$('gameView').style.display='none';$('joinView').style.display='';$('jErr').textContent='部屋から外されました。もう一度入れます。'}
+    return;
+  }
+  const S=st(),o=order();
+  $('tabs').innerHTML=MODES.map(m=>`<button type="button" data-m="${m.id}" aria-pressed="${S.mode==m.id}">${m.name}</button>`).join('');
+  $('lv').innerHTML=LV.map((l,i)=>`<button type="button" data-l="${i}" aria-pressed="${S.lv==i}">${l}</button>`).join('');
+  const ti=o.length?(S.ti||0)%o.length:0,pts=R.pts||{};
+  $('turn').innerHTML=o.map((u,i)=>`<span class="${i==ti&&S.mode!='yubi'&&S.q?'on':''}">${esc(nm(u))}${u==me?'（自分）':''}${pts[u]?`<b>${pts[u]}pt</b>`:''}</span>`).join('');
+  const m=MODES.find(x=>x.id==S.mode)||MODES[0];
+  $('kind').textContent=m.name+'・'+LV[S.lv||0];
+  $('reveal').classList.remove('show');
+  if(S.q){
+    const who=o[ti],wn=nm(who);
+    if(S.n!==lastN){const c=$('card');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');lastN=S.n}
+    if(S.mode=='yosou'){
+      $('who').textContent=`主役：${wn}　／　他の人が予想`;
+      $('q').textContent=S.q.replace(/\{n\}/g,wn);
+      const g=S.g||{};
+      $('guessers').innerHTML=o.filter(u=>u!=who).map(u=>`<button type="button" data-g="${esc(u)}" aria-pressed="${!!g[u]}">${esc(nm(u))}</button>`).join('');
+      $('reveal').classList.add('show');
+    }else if(S.mode=='yubi'){$('who').textContent='全員で！';$('q').textContent=S.q}
+    else{$('who').textContent=`${wn} の番`;$('q').textContent=S.q}
+    $('hint').textContent=S.h||(S.mode=='yubi'?'「せーの！」で指さし。一番多く指された人が理由を話そう。':m.hint);
+    $('next').textContent='次のカード';
+  }
+  renderMem();renderTen();renderRand();
+}
+function renderMem(){
+  const o=order();
+  $('mem').innerHTML=o.map(u=>`<div><span>${esc(nm(u))}${u==me?'（自分）':''}</span>${u==me?'':`<button type="button" data-rm="${esc(u)}">外す</button>`}</div>`).join('');
+}
+
+/* ---- card actions ---- */
+function draw(mode,lv){
+  const p=Q[mode][lv],k=mode+lv;used[k]=used[k]||[];
+  if(used[k].length>=p.length)used[k]=[];
+  let i;do{i=Math.floor(Math.random()*p.length)}while(used[k].includes(i)&&p.length>1);
+  used[k].push(i);return p[i];
+}
+function setCard(mode,lv,advance){
+  const S=st(),o=order();
+  let ti=S.ti||0;if(advance&&S.q&&S.mode!='yubi')ti=(ti+1)%Math.max(1,o.length);
+  rRef.child('st').set({mode,lv,ti,q:draw(mode,lv),h:null,g:null,n:rid()});
+}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)setCard(b.dataset.m,st().lv||0,false)};
+$('lv').onclick=e=>{const b=e.target.closest('button');if(b)setCard(st().mode||'talk',+b.dataset.l,false)};
+$('next').onclick=()=>{const S=st();setCard(S.mode||'talk',S.lv||0,true)};
+$('skip').onclick=()=>{const S=st();setCard(S.mode||'talk',S.lv||0,false)};
+$('deepBtn').onclick=()=>{if(!st().q)return;rRef.child('st/h').set('深掘り：'+DEEP[Math.floor(Math.random()*DEEP.length)])};
+$('guessers').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const u=b.dataset.g,on=!(st().g||{})[u];
+  rRef.child('st/g/'+u).set(on?true:null);
+  rRef.child('pts/'+u).transaction(v=>Math.max(0,(v||0)+(on?1:-1)));
+};
+
+/* ---- members ---- */
+$('setBtn').onclick=()=>{renderMem();$('dlg').showModal()};
+$('dClose').onclick=()=>$('dlg').close();
+$('mem').onclick=e=>{const u=e.target.dataset.rm;if(u)rRef.child('members/'+u).remove()};
+$('resetPts').onclick=()=>{rRef.child('pts').remove();$('resetPts').textContent='リセットしました'};
+$('leave').onclick=()=>{rRef.child('members/'+me).remove();$('dlg').close()};
+
+/* ---- order dialog ---- */
+function oTab(m){omode=m;document.querySelectorAll('#otabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o==m));
+  ['ten','rand'].forEach(k=>$('p-'+k).classList.toggle('on',k==m));render()}
+$('otabs').onclick=e=>{const b=e.target.closest('button');if(b)oTab(b.dataset.o)};
+$('ordBtn').onclick=()=>{$('odlg').showModal();render()};
+$('oClose').onclick=()=>$('odlg').close();
+let pending=null;
+$('oApply').onclick=()=>{if(!pending)return;rRef.update({order:pending,'st/ti':0});$('odlg').close()};
+const resRow=(i,u,txt,sub)=>`<div class="${u==me?'me':''}"><b>${i}</b><span>${esc(nm(u))}${txt?'　'+esc(txt):''}</span><span>${esc(sub||'')}</span></div>`;
+
+/* random */
+function renderRand(){
+  if(omode!='rand')return;
+  const r=(R.rand||{}).o||[];
+  $('rres').innerHTML=r.filter(u=>mem()[u]).map((u,i)=>resRow(i+1,u)).join('');
+  pending=r.length?r.filter(u=>mem()[u]):null;$('oApply').disabled=!pending;
+}
+$('rgo').onclick=()=>{const o=order().slice();for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}rRef.child('rand').set({o,n:rid()})};
+
+/* 10秒ストップ */
+let tm='sync',seenR=LS.get('lt_seenR')||null,run=null,tWait=null,t0=0,booted=false;
+const TMD={sync:'誰か1人が「全員でスタート」を押すと、全員のスマホで同時に「スタート！」が出ます。',solo:'「全員でスタート」の後、各自が自分のタイミングで「準備OK」を押すと3・2・1で始まります。'};
+$('tmode').onclick=e=>{const b=e.target.closest('button');if(!b)return;tm=b.dataset.tm;document.querySelectorAll('#tmode button').forEach(x=>x.setAttribute('aria-pressed',x==b));$('tmdesc').textContent=TMD[tm]};
+$('tmdesc').textContent=TMD[tm];
+$('tstart').onclick=()=>{audioOn();const r=rid();rRef.child('ten').set({r,m:tm,c:now(),at:tm=='sync'?now()+4500:0})};
+function overlay(target,serverClock,onGo){
+  const cd=$('cd');cd.className='cd on';$('cds').textContent='「スタート！」で数え始めます';
+  let last=null;clearInterval(tWait);
+  tWait=setInterval(()=>{
+    const ms=target-(serverClock?now():Date.now());
+    if(ms<=0){clearInterval(tWait);onGo(-ms);
+      cd.className='cd on go';$('cdn').textContent='スタート！';$('cds').textContent='心の中で10秒数えて「ストップ」';
+      beep(1320,450);buzz(400);setTimeout(()=>{cd.className='cd'},900);return}
+    const sec=Math.ceil(ms/1000);if(sec!==last){last=sec;$('cdn').textContent=sec;if(sec<=3){beep(660,120);buzz(80)}}
+  },20);
+}
+function goRun(r,late){t0=performance.now()-late;run=r;$('tstop').style.display='flex';$('tstopName').textContent=nm(me);$('tready').style.display='none'}
+$('tready').onclick=()=>{audioOn();const T=R.ten;if(!T)return;$('tready').style.display='none';overlay(Date.now()+3000,false,late=>goRun(T.r,late))};
+$('tstop').addEventListener('pointerdown',e=>{
+  e.preventDefault();if(!run)return;
+  const t=Math.round((performance.now()-t0))/1000;beep(880,100);
+  rRef.child('times/'+run+'/'+me).set(t);run=null;$('tstop').style.display='none';
+});
+function renderTen(){
+  const T=R.ten;
+  if(T&&T.r!==seenR){
+    seenR=T.r;LS.set('lt_seenR',seenR);
+    const mine=R.times&&R.times[T.r]&&R.times[T.r][me]!=null;
+    const fresh=!mine&&(T.m=='solo'?now()-(T.c||0)<120000:T.at>now()-1000);
+    if(fresh){
+      if(!$('odlg').open)$('odlg').showModal();
+      if(omode!='ten')oTab('ten');
+      run=null;$('tstop').style.display='none';
+      if(T.m=='sync'){overlay(T.at,true,late=>goRun(T.r,late))}
+      else $('tready').style.display='';
+    }
+  }
+  if(omode!='ten')return;
+  const tms=(T&&R.times&&R.times[T.r])||{},o=order();
+  const done=o.filter(u=>typeof tms[u]=='number');
+  const all=T&&o.length&&done.length==o.length;
+  $('tstart').textContent=all?'もう一回':'全員でスタート';
+  if(!T){$('tlist').innerHTML='';$('tres').innerHTML='';$('tmsg').textContent='';pending=null;$('oApply').disabled=true;return}
+  if(all){
+    const r=o.map(u=>({u,t:tms[u],d:Math.abs(tms[u]-10)})).sort((a,b)=>b.d-a.d);
+    $('tlist').innerHTML='';
+    $('tmsg').textContent=`${nm(r[0].u)} から！（一番10秒から遠かった）`;
+    $('tres').innerHTML=r.map((x,i)=>resRow(i+1,x.u,x.t.toFixed(2)+'秒',(x.t>=10?'+':'−')+x.d.toFixed(2))).join('');
+    pending=r.map(x=>x.u);$('oApply').disabled=false;
+  }else{
+    $('tres').innerHTML='';pending=null;$('oApply').disabled=true;
+    $('tlist').innerHTML=o.map(u=>`<div class="${u==me?'me':''}"><b>•</b><span>${esc(nm(u))}${u==me?'（自分）':''}</span><span>${typeof tms[u]=='number'?'ストップ ✓':'計測中…'}</span></div>`).join('');
+    $('tmsg').textContent=`あと${o.length-done.length}人（タイムは全員そろったら発表）`;
+  }
+}
+
+/* auto-rejoin */
+const c0=LS.get('lt_code');
+if(db&&c0&&LS.get('lt_me_'+c0)&&LS.get('lt_name')&&location.search.indexOf('new')<0){
+  db.ref('rooms/'+c0+'/members/'+LS.get('lt_me_'+c0)).once('value').then(s=>{if(s.exists())enter(c0,false)}).catch(()=>{});
+}
+}
+</script>
+</body>
+</html>
