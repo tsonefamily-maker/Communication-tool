@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>食卓トークゲーム（みんなで）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Kaisei+Decol:wght@700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#5a1838,#2a0a1b);--bg2:light-dark(#6e2145,#3b1027);--card:light-dark(#ffe3d3,#ffd9c4);--cink:#3a0f22;--ink:#fff3ec;--mut:light-dark(#f3c6d6,#d9a4ba);--acc:#ffd23f;--hot:#ff7a59}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -200,36 +200,65 @@ button:active:not(:disabled){transform:scale(.93);filter:brightness(1.08)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
 </style>
 <style>
-.xm,.lights,.snow{display:none}
-body.xmas .xm{display:inline}
-body.xmas .lights{display:flex}body.xmas .snow{display:block}
-body.xmas{--bg:#b3122e;--bg2:rgba(255,255,255,.16);--card:#fffaf0;--cink:#3b0a14;--ink:#fff;--mut:#ffe3e3;--acc:#f5c542;--hot:#1f8a52;background:linear-gradient(160deg,#c8102e,#9e0f26 45%,#0f5c36 100%);background-size:200% 200%}
-body.xmas::before{background:radial-gradient(circle at 12% 20%,rgba(255,255,255,.18) 0 22px,transparent 23px),radial-gradient(circle at 85% 15%,rgba(245,197,66,.3) 0 34px,transparent 35px),radial-gradient(circle at 70% 70%,rgba(255,255,255,.12) 0 46px,transparent 47px),radial-gradient(circle at 20% 80%,rgba(31,138,82,.35) 0 28px,transparent 29px)}
-body.xmas dialog{--card:#fffaf0;--cink:#3b0a14}
-body.xmas .card{border:3px solid #f5c542}
-body.xmas .card::after{content:"🎄";width:auto;height:auto;right:10px;top:8px;border-radius:0;background:none;opacity:1;font-size:56px;line-height:1;animation:sway 3s ease-in-out infinite alternate;transform-origin:50% 0}
-@keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
-body.xmas .main{box-shadow:0 6px 0 #b8860b;background:linear-gradient(180deg,#ffe27a,#f5c542);color:#3b0a14}
-body.xmas .main:active:not(:disabled){box-shadow:0 2px 0 #b8860b}
-body.xmas .deep{box-shadow:0 5px 0 #0d5a33}
-body.xmas .order{background:#1f8a52;color:#fff}
-body.xmas .turn span.on{background:#f5c542;color:#3b0a14}body.xmas .turn span.on b{color:#b3122e}
-body.xmas .cd{background:linear-gradient(160deg,#b3122e,#0f5c36)}
-body.xmas .cd.go{background:linear-gradient(160deg,#ffe27a,#f5c542)}
-body.xmas .cd.go b::before{content:"🔔 "}
-body.xmas .bub{border-color:#1f8a52;color:#3b0a14}body.xmas .bub small{color:#b3122e}body.xmas .bub::after{border-top-color:#1f8a52}
-body.xmas .rxbar{background:rgba(70,8,20,.92)}
-body.xmas .phr button{border-color:#1f8a52}
+/* クリスマス（christmas-party-site の配色・書体・飾りを参考） */
+.xm,.snow,.hang,.merry{display:none}
+body.xmas .snow{display:block}body.xmas .merry{display:block}body.xmas .hang{display:block}
+body.xmas{--bg:#fffdf8;--bg2:#fff;--card:#fff;--cink:#22302a;--ink:#22302a;--mut:#5a665f;--acc:#f2b632;--hot:#1d7a4c;--red:#d93240;--line:#f0e4d0;background:#fffdf8;animation:none}
+body.xmas::before{display:none}
+body.xmas header{position:relative;overflow:hidden;margin:-14px -16px 0;padding:16px 16px 18px;color:#fff;background:radial-gradient(circle at 20% 30%,#ffffff40 0 1.2px,transparent 1.8px) 0 0/34px 22px,radial-gradient(circle at 70% 75%,#ffffff30 0 1px,transparent 1.6px) 0 0/46px 26px,radial-gradient(ellipse at 68% 42%,#ff5a52 0,#e3202f 38%,#a80f1d 100%);border-bottom:3px solid #f2c14e;box-shadow:0 2px 8px #0000002e}
+body.xmas header>*{position:relative;z-index:1}
+body.xmas header .hang{position:absolute;z-index:0;left:46%;top:0;width:130px;opacity:.95}
+body.xmas .sw{animation:swing 3s ease-in-out infinite alternate;transform-box:view-box}
+@keyframes swing{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+body.xmas h1{font-family:"Kaisei Decol",serif;color:#fff;text-shadow:0 2px 0 #7a0a14}
+body.xmas h1 small{color:#ffe9b0}
+.merry{font:400 30px/1 "Great Vibes",cursive;color:#ffd75e;text-shadow:0 2px 0 #7a0a14;margin-top:2px}
+body.xmas header .order{background:var(--hot);color:#fff;border:2px solid #fff}
+body.xmas header .ghost,body.xmas .thsw{background:#ffffff26;color:#fff;box-shadow:inset 0 0 0 2px #f2c14e}
+body.xmas .rbar{background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 #0000001a;backdrop-filter:none}
+body.xmas .roomtag,body.xmas .conn{color:var(--mut)}body.xmas .roomtag b{color:var(--red)}
+body.xmas #rName{color:var(--ink)!important}
+body.xmas .exit{background:var(--red);color:#fff}
+body.xmas .tabs button{background:#fff;color:var(--mut);border:2px solid var(--line);backdrop-filter:none}
+body.xmas .tabs button[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
+body.xmas .lv{background:#fff;border:2px solid var(--line);backdrop-filter:none}
+body.xmas .lv button{color:var(--mut)}
+body.xmas .lv button[aria-pressed=true]{background:var(--hot);color:#fff}
+body.xmas .turn span{background:#fff;color:var(--mut);border:2px solid var(--line);backdrop-filter:none}
+body.xmas .turn span.on{background:var(--red);color:#fff;border-color:var(--red)}body.xmas .turn span.on b,body.xmas .turn span b{color:var(--acc)}
+body.xmas .card{background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 #0000001a,0 14px 30px #a80f1d1a}
+body.xmas .card::after{content:"";width:120px;height:88px;right:-14px;top:-10px;border-radius:0;opacity:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 110'%3E%3Cg fill='%231d7a4c' stroke='%230f5a34' stroke-width='2'%3E%3Cg transform='translate(20 70) rotate(-25)'%3E%3Cpath d='M0 0 Q14 -12 10 -26 Q22 -22 30 -34 Q34 -20 48 -18 Q40 -6 50 6 Q34 6 30 20 Q22 8 10 12 Q14 2 0 0Z'/%3E%3C/g%3E%3Cg transform='translate(60 80) rotate(20)'%3E%3Cpath d='M0 0 Q14 -12 10 -26 Q22 -22 30 -34 Q34 -20 48 -18 Q40 -6 50 6 Q34 6 30 20 Q22 8 10 12 Q14 2 0 0Z'/%3E%3C/g%3E%3C/g%3E%3Cg fill='%23ff3b3b' stroke='%237a0a14' stroke-width='1.5'%3E%3Ccircle cx='62' cy='62' r='9'/%3E%3Ccircle cx='76' cy='70' r='9'/%3E%3Ccircle cx='66' cy='78' r='9'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;animation:swing 3.5s ease-in-out infinite alternate;transform-origin:70% 30%}
+body.xmas .card .kind{background:var(--red);color:#fff}
+body.xmas .card .who{color:var(--hot)}
+body.xmas .card .q{font-family:"Kaisei Decol","Zen Maru Gothic",serif}
+body.xmas .card .hint{color:var(--mut);border-top-color:var(--line)}
+body.xmas .main{background:linear-gradient(180deg,#ffd75e,#f2b632);color:#3a2a00;box-shadow:0 5px 0 #c8901a}
+body.xmas .main:active:not(:disabled){box-shadow:0 1px 0 #c8901a}
+body.xmas .sub{background:#fff;color:var(--hot);border:2px solid var(--hot)}
+body.xmas .deep{background:var(--hot);color:#fff;box-shadow:0 5px 0 #0f5a34}
+body.xmas .rules{background:#fff;border:2px solid var(--line);color:var(--mut);backdrop-filter:none}
+body.xmas .rules summary{color:var(--red)}
+body.xmas .reveal{background:#fff;border:2px solid var(--line)}body.xmas .reveal p{color:var(--mut)}
+body.xmas .chips button{background:var(--soft,#fff1ec);color:var(--ink)}
+body.xmas .rxbar{background:radial-gradient(circle at 20% 30%,#ffffff30 0 1.2px,transparent 1.8px) 0 0/34px 22px,linear-gradient(#d4202f,#ab1222);border-top:3px solid #f2c14e}
+body.xmas .stamps button{background:#ffffff26}
+body.xmas .cbtn{background:#f2b632;color:#3a2a00}
+body.xmas .join .box{border:2px solid var(--line);box-shadow:0 3px 0 #0000001a}
+body.xmas .join h2{font-family:"Kaisei Decol",serif;color:var(--red)}
+body.xmas .or{color:var(--mut)}
+body.xmas dialog h2{font-family:"Kaisei Decol",serif;color:var(--red)}
+body.xmas .otabs{background:#fff1ec}
+body.xmas .otabs button[aria-pressed=true]{background:var(--red);color:#fff}
+body.xmas .cd{background:radial-gradient(ellipse at 50% 40%,#ff5a52 0,#e3202f 45%,#a80f1d 100%)}
+body.xmas .cd.go{background:linear-gradient(160deg,#ffd75e,#f2b632);color:#3a1630}
+body.xmas .cd.go b::before{content:"★ ";color:#e3202f}
+body.xmas .bub{border-color:var(--hot);color:var(--ink)}body.xmas .bub small{color:var(--red)}body.xmas .bub::after{border-top-color:var(--hot)}
+body.xmas .phr button{border-color:var(--hot)}
 .snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
-.snow i{position:absolute;top:-6vh;color:#fff;opacity:.85;font-style:normal;animation:snow var(--d) linear var(--dl) infinite;will-change:transform}
+.snow i{position:absolute;top:-6vh;color:#b9d3ea;opacity:.8;font-style:normal;animation:snow var(--d) linear var(--dl) infinite;will-change:transform}
 @keyframes snow{to{transform:translate(var(--x),112vh) rotate(360deg)}}
-.lights{justify-content:space-between;height:22px;margin:-6px 4px 0}
-.lights b{width:10px;height:14px;border-radius:50% 50% 45% 45%;margin-top:6px;animation:blink 1.6s ease-in-out infinite;box-shadow:0 0 10px currentColor;background:currentColor}
-.lights b:nth-child(4n+1){color:#ff3b3b}.lights b:nth-child(4n+2){color:#f5c542;animation-delay:.4s}.lights b:nth-child(4n+3){color:#3ddc84;animation-delay:.8s}.lights b:nth-child(4n){color:#4fc3ff;animation-delay:1.2s}
-@keyframes blink{50%{opacity:.35;box-shadow:none}}
 .wrap{position:relative;z-index:2}
-.thm{position:fixed;right:10px;top:calc(8px + env(safe-area-inset-top));z-index:14;display:none}
-.thsw{background:rgba(255,255,255,.22);color:#fff;font-size:13px;min-height:36px;padding:0 12px;backdrop-filter:blur(4px)}
+.thsw{background:rgba(255,255,255,.22);color:#fff;font-size:13px;min-height:36px;padding:0 12px}
 @media(prefers-reduced-motion:reduce){.snow{display:none!important}}
 </style>
 <style>
@@ -263,8 +292,7 @@ body.xmas .phr button{border-color:#1f8a52}
 <body>
 <div class="snow" id="snow" aria-hidden="true"></div>
 <div class="wrap" id="joinView">
-  <header><h1>食卓トークゲーム<span class="xm"> 🎄</span><small>みんなのスマホでつながる版（v12）</small></h1><button class="thsw" id="thsw1" type="button"></button></header>
-  <div class="lights" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+  <header><svg class="hang" viewBox="0 0 220 140" aria-hidden="true"><g class="sw" style="transform-origin:30px 0;animation-delay:-0.7s"><path d="M30 0V40" stroke="#ffd75e" stroke-width="1.5"/><rect x="27" y="38" width="6" height="6" rx="1" fill="#e8b93a"/><circle cx="30" cy="59" r="16" fill="#ffd75e"/><path d="M22.0 49.6 a8.0 8.0 0 0 1 8.0 -3.2" stroke="#ffffffaa" stroke-width="2.5" fill="none" stroke-linecap="round"/></g><g class="sw" style="transform-origin:80px 0;animation-delay:-1.6s"><path d="M80 0V90" stroke="#ffd75e" stroke-width="1.5"/><rect x="77" y="88" width="6" height="6" rx="1" fill="#e8b93a"/><circle cx="80" cy="113" r="20" fill="#1d7a4c"/><path d="M70.0 102.0 a10.0 10.0 0 0 1 10.0 -4.0" stroke="#ffffffaa" stroke-width="2.5" fill="none" stroke-linecap="round"/></g><g class="sw" style="transform-origin:130px 0;animation-delay:-1.1s"><path d="M130 0V30" stroke="#ffd75e" stroke-width="1.5"/><rect x="127" y="28" width="6" height="6" rx="1" fill="#e8b93a"/><circle cx="130" cy="46" r="13" fill="#ffffff"/><path d="M123.5 37.8 a6.5 6.5 0 0 1 6.5 -2.6" stroke="#ffffffaa" stroke-width="2.5" fill="none" stroke-linecap="round"/></g><g class="sw" style="transform-origin:180px 0;animation-delay:-1.8s"><path d="M180 0V70" stroke="#ffd75e" stroke-width="1.5"/><rect x="177" y="68" width="6" height="6" rx="1" fill="#e8b93a"/><circle cx="180" cy="88" r="15" fill="#ffd75e"/><path d="M172.5 79.0 a7.5 7.5 0 0 1 7.5 -3.0" stroke="#ffffffaa" stroke-width="2.5" fill="none" stroke-linecap="round"/></g></svg><h1>食卓トークゲーム<small>みんなのスマホでつながる版（v13）</small><span class="merry">Merry Christmas</span></h1><button class="thsw" id="thsw1" type="button"></button></header>
   <div class="join">
     <div class="box">
       <h2>あなたの名前</h2>
@@ -298,11 +326,10 @@ body.xmas .phr button{border-color:#1f8a52}
 </div>
 
 <div class="wrap" id="gameView" style="display:none">
-  <header>
-    <h1>食卓トークゲーム<span class="xm"> 🎄</span><small>みんなのスマホでつながる版</small></h1>
+  <header><svg class="hang" viewBox="0 0 220 140" aria-hidden="true"><g class="sw" style="transform-origin:30px 0;animation-delay:-0.7s"><path d="M30 0V40" stroke="#ffd75e" stroke-width="1.5"/><rect x="27" y="38" width="6" height="6" rx="1" fill="#e8b93a"/><circle cx="30" cy="59" r="16" fill="#ffd75e"/><path d="M22.0 49.6 a8.0 8.0 0 0 1 8.0 -3.2" stroke="#ffffffaa" stroke-width="2.5" fill="none" stroke-linecap="round"/></g><g class="sw" style="transform-origin:80px 0;animation-delay:-1.6s"><path d="M80 0V90" stroke="#ffd75e" stroke-width="1.5"/><rect x="77" y="88" width="6" height="6" rx="1" fill="#e8b93a"/><circle cx="80" cy="113" r="20" fill="#1d7a4c"/><path d="M70.0 102.0 a10.0 10.0 0 0 1 10.0 -4.0" stroke="#ffffffaa" stroke-width="2.5" fill="none" stroke-linecap="round"/></g><g class="sw" style="transform-origin:130px 0;animation-delay:-1.1s"><path d="M130 0V30" stroke="#ffd75e" stroke-width="1.5"/><rect x="127" y="28" width="6" height="6" rx="1" fill="#e8b93a"/><circle cx="130" cy="46" r="13" fill="#ffffff"/><path d="M123.5 37.8 a6.5 6.5 0 0 1 6.5 -2.6" stroke="#ffffffaa" stroke-width="2.5" fill="none" stroke-linecap="round"/></g><g class="sw" style="transform-origin:180px 0;animation-delay:-1.8s"><path d="M180 0V70" stroke="#ffd75e" stroke-width="1.5"/><rect x="177" y="68" width="6" height="6" rx="1" fill="#e8b93a"/><circle cx="180" cy="88" r="15" fill="#ffd75e"/><path d="M172.5 79.0 a7.5 7.5 0 0 1 7.5 -3.0" stroke="#ffffffaa" stroke-width="2.5" fill="none" stroke-linecap="round"/></g></svg>
+    <h1>食卓トークゲーム<small>みんなのスマホでつながる版</small><span class="merry">Merry Christmas</span></h1>
     <div class="hbtns"><button class="order" id="ordBtn" type="button">順番決め</button><button class="ghost" id="setBtn" type="button">招待</button></div>
   </header>
-  <div class="lights" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
   <div class="rbar"><span class="roomtag"><b id="rName" style="letter-spacing:0;color:var(--ink)"></b> 合言葉 <b id="rCode"></b>　<span class="conn" id="conn"></span></span><button class="exit" id="leave2" type="button">部屋を出る</button></div>
   <nav class="tabs" id="tabs" aria-label="モード"></nav>
   <div class="lv" id="lv" role="group" aria-label="深さ"></div>
@@ -431,32 +458,32 @@ const MODES=[
 MODES.push({id:'xmas',name:'クリスマス',hint:'クリスマスの思い出を話そう。聞いた人は「深掘りする」で質問を。'});
 const LV=['軽め','ふつう','深め'];
 const Q={xmas:[
-['子どもの頃、サンタさんに何をお願いした？','クリスマスに食べたいものは？','今年もらってうれしかったものは？','クリスマスソングで一番好きなのは？','サンタは何歳まで信じてた？','理想のクリスマスの過ごし方は？','クリスマスツリーの飾りで好きなものは？','ケーキはショート派？チョコ派？','今年のクリスマスの予定は？','冬になると無性にやりたくなることは？'],
+['子どもの頃、サンタさんに何をお願いした？','クリスマスに食べたいものは？','今年もらってうれしかったものは？','クリスマスソングで一番好きなのは？','サンタは何歳まで信じてた？','理想のクリスマスの過ごし方は？','クリスマスツリーの飾りで好きなものは？','ケーキはショート派？チョコ派？','今年のクリスマスの予定は？','冬になると無性にやりたくなることは？','クリスマスに食べたいチキンはどこのもの？','好きなクリスマス映画やアニメは？','サンタクロースに一言いうなら？','クリスマスツリーは家に飾る派？','今年ほしいプレゼントを1つ挙げるなら？','クリスマスケーキのいちごは最初に食べる？最後？','冬に食べたい鍋は？','雪遊びで好きだったことは？','トナカイの名前を付けるなら？','クリスマスにまつわる子どもの頃の思い出は？','もらってうれしかったお菓子のブーツの中身は？','イルミネーションを見に行くならどこ？','クリスマスに一番似合うと思う飲み物は？','もし自分がサンタなら何を配る？','クリスマスソングを1曲歌うなら？','冬の朝、布団から出る秘訣は？','年末年始の楽しみは？','今年の冬に買ったもの・買いたいものは？','冬になると食べたくなるコンビニのものは？','プレゼントのラッピングは得意？'],
 ['今までで一番思い出に残っているクリスマスは？','今年一年で一番うれしかったことは？','今年がんばった自分にプレゼントするなら？','クリスマスにまつわる失敗談は？','ここにいる誰かにプレゼントを贈るなら、誰に何を？','今年出会ってよかった人・もの・ことは？','今年をひと言で表すと？','来年のクリスマスはどうなっていたい？','家族のクリスマスの習慣は？','今年いちばん笑った瞬間は？'],
 ['今年、本当はやりたかったけどできなかったことは？','今一番「ありがとう」を伝えたい人は？','サンタに本気でお願いしたい「物じゃないもの」は？','今年の自分に手紙を書くなら、最初の一文は？','来年、変えたいことと変えたくないことは？','今年いちばん心が動いた瞬間は？','大切な人と過ごす時間で一番好きなのは？','この一年で成長したと思うところは？','もし一つだけ奇跡が起きるなら？','ここにいるみんなへのクリスマスメッセージをどうぞ']
 ],
 talk:[
-['最近ちょっと嬉しかったことは？','朝ごはんは何派？こだわりはある？','今いちばん行きたい場所は？','最近ハマっている食べ物は？','休日の理想の過ごし方は？','子どもの頃の好きな遊びは？','カラオケの十八番は？','最近見て良かった動画・映画・ドラマは？','ついつい買ってしまうものは？','自分を動物に例えると？','人生最高のごはんは？','今年いちばん笑った出来事は？','家でいちばん落ち着く場所は？','密かに得意なことは？','最近やめたこと、始めたことは？'],
+['最近ちょっと嬉しかったことは？','朝ごはんは何派？こだわりはある？','今いちばん行きたい場所は？','最近ハマっている食べ物は？','休日の理想の過ごし方は？','子どもの頃の好きな遊びは？','カラオケの十八番は？','最近見て良かった動画・映画・ドラマは？','ついつい買ってしまうものは？','自分を動物に例えると？','人生最高のごはんは？','今年いちばん笑った出来事は？','家でいちばん落ち着く場所は？','密かに得意なことは？','最近やめたこと、始めたことは？','好きなラーメンの味は？','コンビニでつい買ってしまうものは？','目玉焼きには何をかける？','好きなお寿司のネタベスト3は？','最近買ってよかったものは？','朝型？夜型？','休みの日に必ずやることは？','子どもの頃に好きだった給食は？','得意な料理は？','最近見た夢で覚えているものは？','スマホの待ち受けは何？','好きなお菓子は？','最近ちょっとイラッとしたことは？','今ハマっている飲み物は？','好きな季節とその理由は？','一番好きな駄菓子は？','カレーは甘口派？辛口派？','行ってみたい都道府県は？','最近の小さな贅沢は？','今日の朝ごはんは何だった？','自分の中のプチ自慢は？','つい集めてしまうものは？','好きなおにぎりの具は？','家族や友達によく言われる口ぐせは？','最近覚えた新しい言葉は？'],
 ['人生で一番影響を受けた人は？','これまでで一番の失敗談は？','10年前の自分に一言いうなら？','自分の性格で好きなところは？','最近、価値観が変わった出来事は？','仕事（勉強）で一番やりがいを感じる瞬間は？','人からよく言われる意外な一言は？','学生時代の自分はどんなキャラだった？','今年中にやってみたいことは？','元気がない時の立て直し方は？','人生のターニングポイントは？','最近、誰かに感謝したことは？','ずっと続けていることは？','自分ルールを1つ教えて','褒められて一番嬉しかった言葉は？'],
 ['今、本気で叶えたい夢は？','人生で一番つらかった時、何が支えになった？','自分の中でまだ誰にも言っていない目標は？','大切にしている価値観を1つ挙げるなら？','どんな人として覚えられたい？','怖いけど挑戦したいことは？','最近、自分の弱さを感じた瞬間は？','今の自分に点数をつけるなら何点？理由は？','人生で後悔していることと、そこから学んだことは？','10年後、どんな毎日を送っていたい？','自分を変えた一言は？','人に頼るのは得意？苦手？','本当の自分を一番知っているのは誰？','今いちばん大事にしたい人間関係は？','もし明日から1年自由なら、何をする？']
 ],
 moshi:[
-['もし1日だけ透明人間になれたら？','もし宝くじで1億円当たったら、最初に何をする？','もし無人島に1つだけ持っていけるなら？','もし動物と話せたら、どの動物と話したい？','もし一生1種類の料理しか食べられないなら？','もし好きな時代にタイムスリップできたら？','もし明日から別の名前になるなら？','もし1つだけ超能力がもらえるなら？','もし家に専属シェフがいたら毎日何を頼む？','もしどこにでも住めるなら、どこに住む？','もし有名人と1日入れ替われるなら誰？','もし自分のお店を出すなら何屋？'],
+['もし1日だけ透明人間になれたら？','もし宝くじで1億円当たったら、最初に何をする？','もし無人島に1つだけ持っていけるなら？','もし動物と話せたら、どの動物と話したい？','もし一生1種類の料理しか食べられないなら？','もし好きな時代にタイムスリップできたら？','もし明日から別の名前になるなら？','もし1つだけ超能力がもらえるなら？','もし家に専属シェフがいたら毎日何を頼む？','もしどこにでも住めるなら、どこに住む？','もし有名人と1日入れ替われるなら誰？','もし自分のお店を出すなら何屋？','もし1日だけ動物になれるなら何になる？','もし明日から1週間休みなら何をする？','もし冷蔵庫に好きなものが無限に入っていたら？','もしペットを飼うなら何を飼う？','もし好きな芸能人とごはんに行けるなら誰？','もし時間を1時間だけ止められたら？','もし自分専用の部屋がもう1つあったら何の部屋にする？','もし魔法が1つ使えるなら？','もし小学生に戻れたら何をしたい？','もし一生同じ飲み物しか飲めないなら？','もしドラえもんの道具を1つもらえるなら？','もし自分がお菓子だったら何？','もし宝くじで10万円当たったら？','もし1日だけ他の人の仕事を体験するなら？','もし今夜の夕食を何でも選べるなら？','もし世界から1つ食べ物をなくせるなら？','もし無人島に3人連れていくなら誰？','もし髪型を自由に変えられるなら？','もし歌手デビューするなら何のジャンル？','もしタイムマシンで昨日に戻れたら？'],
 ['もし今の仕事をしていなかったら、何をしていた？','もし過去の自分に1つだけアドバイスできるなら？','もし1か月休みがもらえたら何をする？','もし自分の伝記が出るならタイトルは？','もし1年だけ別の国で暮らすならどこ？なぜ？','もし子どもの頃の夢が叶っていたら、今どうなってた？','もし自分が社長になったら、どんな会社にする？','もしこのメンバーで旅行するならどこ？役割は？','もし自分の取扱説明書があったら、注意書きは？','もし1つだけ習い事を始めるなら？','もし人生をやり直せるなら、どこからやり直す？','もし自分の分身がいたら、何を任せる？'],
 ['もしお金の心配が一切なかったら、どう生きる？','もし余命1年と言われたら、何をする？','もし人生で1つだけ記憶を残せるなら、どの瞬間？','もし誰にも評価されないとしても続けたいことは？','もし失敗しないとわかっていたら挑戦したいことは？','もし大切な人に手紙を1通書くなら誰に何を？','もし過去の誰かに謝れるとしたら？','もし今日が人生最後の食事会だったら、みんなに何を伝える？','もし自分の一番の才能を人に分けられるなら、何を分ける？','もし10年後の自分に会えたら、何を聞きたい？']
 ],
 jitsu:[
-['実は苦手な食べ物は…','実はこっそり集めているものは…','実はちょっと自慢できることは…','実は最近ハマっていることは…','実は昔こんな習い事をしていた…','実はみんなに言ってない小さな癖は…','実は意外と得意なことは…','実はこういう音楽が好き…','実は子どもの頃の夢は…','実は今日ちょっと楽しみにしていたのは…'],
+['実は苦手な食べ物は…','実はこっそり集めているものは…','実はちょっと自慢できることは…','実は最近ハマっていることは…','実は昔こんな習い事をしていた…','実はみんなに言ってない小さな癖は…','実は意外と得意なことは…','実はこういう音楽が好き…','実は子どもの頃の夢は…','実は今日ちょっと楽しみにしていたのは…','実は苦手な家事は…','実はスマホで一番見ているのは…','実はまだ食べたことがない有名な料理は…','実は最近ハマっているお菓子は…','実は子どもの頃のあだ名は…','実は寝る前にやっていることは…','実はちょっと怖いものは…','実は朝起きてまずすることは…','実は人に言いたい小さな自慢は…','実は昔習っていて今もできることは…','実は最近こっそり買ったものは…','実はよく間違える言葉は…','実は好きな芸能人は…','実は冷蔵庫に必ずあるものは…','実はつい口ずさむ歌は…','実は最近の失敗は…','実はやってみたい髪型は…','実は苦手な乗り物は…','実は家での呼ばれ方は…','実は最近笑ったことは…'],
 ['実は最近悩んでいることは…','実は人に言えない小さな失敗は…','実は昔の自分はこうだった…','実は憧れている人は…','実は第一印象と違うと言われるところは…','実はこっそり努力していることは…','実はちょっと緊張する場面は…','実は諦めた夢がある…','実は人見知りな一面がある（ない）…','実はここにいる誰かに感謝していることは…'],
 ['実はずっと抱えている不安は…','実は人生で一番泣いたのは…','実は本当はこうなりたいと思っている…','実は自分の中で変えたいところは…','実は誰かに認めてほしいと思っていることは…','実は人生を変えた出会いは…','実は一度だけ本気で逃げ出したくなったのは…','実は自分のことを好きになれた瞬間は…','実はまだ誰にも話したことのない夢は…','実はここにいるみんなに伝えたいことは…']
 ],
 yosou:[
-['{n}さんの好きなおにぎりの具は？','{n}さんが無人島に持っていくものは？','{n}さんの休日の起きる時間は？','{n}さんがカラオケで最初に歌う曲は？','{n}さんが今いちばん欲しいものは？','{n}さんの好きな季節は？','{n}さんが1億円当たったら最初にすることは？','{n}さんの得意料理は？','{n}さんの子どもの頃のあだ名は？','{n}さんが朝食べるのはごはん？パン？','{n}さんが行きたい国は？','{n}さんのスマホでいちばん使うアプリは？'],
+['{n}さんの好きなおにぎりの具は？','{n}さんが無人島に持っていくものは？','{n}さんの休日の起きる時間は？','{n}さんがカラオケで最初に歌う曲は？','{n}さんが今いちばん欲しいものは？','{n}さんの好きな季節は？','{n}さんが1億円当たったら最初にすることは？','{n}さんの得意料理は？','{n}さんの子どもの頃のあだ名は？','{n}さんが朝食べるのはごはん？パン？','{n}さんが行きたい国は？','{n}さんのスマホでいちばん使うアプリは？','{n}さんの好きなラーメンの味は？','{n}さんがコンビニで最初に手に取るものは？','{n}さんの得意な家事は？','{n}さんが飼ってみたい動物は？','{n}さんの好きなお寿司のネタは？','{n}さんの子どもの頃の得意科目は？','{n}さんが休日に起きる時間は？','{n}さんの好きな色は？','{n}さんがよく使うスタンプ・絵文字は？','{n}さんのカレーの辛さは？','{n}さんが一番好きなお菓子は？','{n}さんが行ってみたい国は？','{n}さんの朝ごはんはごはん・パン・食べない？','{n}さんが苦手な食べ物は？','{n}さんの最近のマイブームは？','{n}さんが1万円もらったら何に使う？','{n}さんの好きなドリンクは？','{n}さんのお風呂の時間は朝？夜？','{n}さんが子どもの頃なりたかったものは？'],
 ['{n}さんが一番ストレス発散になることは？','{n}さんが子どもの頃なりたかった職業は？','{n}さんが人生で一番頑張った時期は？','{n}さんが落ち込んだ時に聞く曲・見るものは？','{n}さんの譲れないこだわりは？','{n}さんが一番尊敬している人は？','{n}さんが最近始めたいと思っていることは？','{n}さんがこのメンバーの中で一番話しやすい人は？','{n}さんが苦手なタイプの人は？','{n}さんが褒められると一番嬉しいポイントは？','{n}さんの性格を一言で表すと？（本人の自己評価を当てる）','{n}さんが1か月休みがあったら行く場所は？'],
 ['{n}さんが人生で一番大切にしている価値観は？','{n}さんが今いちばん叶えたい夢は？','{n}さんが人生で一番影響を受けた出来事は？','{n}さんが自分の一番の長所だと思っているところは？','{n}さんが10年後に住んでいたい場所は？','{n}さんが最近一番感動したことは？','{n}さんが「自分らしい」と感じる瞬間は？','{n}さんが人生でやり直したい瞬間は？','{n}さんが一番幸せを感じる時間は？','{n}さんがこのメンバーに一番伝えたいことは？']
 ],
 yubi:[
-['この中で一番、怒ると怖そうな人は？','この中で一番、無人島で生き残れそうな人は？','この中で一番、朝が弱そうな人は？','この中で一番、方向音痴そうな人は？','この中で一番、モテそうな人は？','この中で一番、隠れた才能がありそうな人は？','この中で一番、有名人になりそうな人は？','この中で一番、料理が上手そうな人は？','この中で一番、泣き上戸そうな人は？','この中で一番、サプライズが上手そうな人は？'],
+['この中で一番、怒ると怖そうな人は？','この中で一番、無人島で生き残れそうな人は？','この中で一番、朝が弱そうな人は？','この中で一番、方向音痴そうな人は？','この中で一番、モテそうな人は？','この中で一番、隠れた才能がありそうな人は？','この中で一番、有名人になりそうな人は？','この中で一番、料理が上手そうな人は？','この中で一番、泣き上戸そうな人は？','この中で一番、サプライズが上手そうな人は？','この中で一番、食べるのが早そうな人は？','この中で一番、寝坊しそうな人は？','この中で一番、甘いものが好きそうな人は？','この中で一番、カラオケで盛り上げそうな人は？','この中で一番、忘れ物が多そうな人は？','この中で一番、スマホの充電がなくなりがちな人は？','この中で一番、動物に好かれそうな人は？','この中で一番、お店選びが上手そうな人は？','この中で一番、写真をたくさん撮りそうな人は？','この中で一番、迷子になりそうな人は？','この中で一番、旅行の計画を立てそうな人は？','この中で一番、ノリがいい人は？','この中で一番、宝くじが当たりそうな人は？','この中で一番、笑いのツボが浅い人は？','この中で一番、運動神経がよさそうな人は？','この中で一番、買い物が長そうな人は？','この中で一番、早起きが得意そうな人は？','この中で一番、虫が苦手そうな人は？','この中で一番、ドラマの主人公になれそうな人は？'],
 ['この中で一番、頼りになる人は？','この中で一番、秘密を守れそうな人は？','この中で一番、社長になりそうな人は？','この中で一番、第一印象と違った人は？','この中で一番、話を聞くのが上手な人は？','この中で一番、ピンチに強そうな人は？','この中で一番、昔やんちゃだったっぽい人は？','この中で一番、優しい嘘をつけそうな人は？','この中で一番、一緒に旅行したい人は？','この中で一番、努力家な人は？'],
 ['この中で一番、本当は寂しがり屋そうな人は？','この中で一番、人生相談したい人は？','この中で一番、大きな夢を叶えそうな人は？','この中で一番、もっと知りたいと思う人は？','この中で一番、自分に厳しそうな人は？','この中で一番、周りをよく見ている人は？','この中で一番、10年後も変わらなそうな人は？','この中で一番、感謝を伝えたい人は？','この中で一番、本音を聞いてみたい人は？','この中で一番、一緒にいて安心する人は？']
 ]};
@@ -781,7 +808,7 @@ function confetti(n){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const host=document.querySelector('dialog[open]')||document.body;
   const w=document.createElement('div');w.className='confetti';
-  const C=document.body.classList.contains('xmas')?['#f5c542','#e3132f','#1f8a52','#ffffff','#f5c542','#3ddc84']:['#ffd93b','#ff5f7e','#4fd1ff','#7bea6b','#ffffff','#ff8a3d','#b78cff'];
+  const C=document.body.classList.contains('xmas')?['#f2b632','#d93240','#1d7a4c','#ffd75e','#e3202f','#8ef0b4']:['#ffd93b','#ff5f7e','#4fd1ff','#7bea6b','#ffffff','#ff8a3d','#b78cff'];
   for(let i=0;i<(n||60);i++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.background=C[i%C.length];
     e.style.setProperty('--x',((Math.random()-.5)*30)+'vw');e.style.setProperty('--r',(Math.random()*900-450)+'deg');
     e.style.setProperty('--d',(1.6+Math.random()*1.6)+'s');e.style.setProperty('--dl',(Math.random()*.4)+'s');w.appendChild(e)}
