@@ -122,6 +122,7 @@ dialog::backdrop{background:rgba(20,0,10,.6)}
 .mstop:disabled{background:#8a6a76;font-size:28px}
 .rbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg2);border-radius:999px;padding:4px 4px 4px 16px}
 .exit{background:var(--ink);color:var(--cink);font-size:14px;min-height:40px;flex:none}
+.rlist{display:flex;flex-direction:column;gap:8px}.rlist div{display:flex;align-items:center;gap:6px;background:#fff;border-radius:14px;padding:8px 8px 8px 12px}.rlist span{flex:1;display:flex;flex-direction:column;line-height:1.3}.rlist small{font-size:12px;color:#7a3a52}.rlist button{min-height:40px;padding:0 12px;font-size:13px}.rlist .go{background:var(--acc);color:var(--cink)}.rlist .del{background:#f6c9b8;color:var(--cink)}
 .qr{background:#fff;border-radius:18px;padding:14px;display:flex;justify-content:center}.qr svg{width:min(240px,100%);height:auto}
 .inv{word-break:break-all;font-size:13px}
 .mem{display:flex;flex-direction:column;gap:6px}
@@ -132,15 +133,20 @@ dialog::backdrop{background:rgba(20,0,10,.6)}
 </head>
 <body>
 <div class="wrap" id="joinView">
-  <header><h1>食卓トークゲーム<small>みんなのスマホでつながる版（v7）</small></h1></header>
+  <header><h1>食卓トークゲーム<small>みんなのスマホでつながる版（v8）</small></h1></header>
   <div class="join">
     <div class="box">
       <h2>あなたの名前</h2>
       <input id="jName" maxlength="12" placeholder="例：たろう" autocomplete="off">
     </div>
+    <div class="box" id="jListBox" style="display:none">
+      <h2>このスマホで使った部屋</h2>
+      <div class="rlist" id="jList"></div>
+      <p id="jListMsg"></p>
+    </div>
     <div class="box" id="jInv" style="display:none">
       <h2>招待されています</h2>
-      <p>合言葉 <b id="jInvCode"></b> の部屋です。名前を入れて「参加する」を押してください。</p>
+      <p><b id="jInvName"></b>（合言葉 <b id="jInvCode"></b>）の部屋です。名前を入れて「参加する」を押してください。</p>
       <button class="main" id="jInvGo" type="button">参加する</button>
       <button class="sub2" id="jInvNo" type="button" style="background:#f6c9b8;color:var(--cink)">ほかの部屋に入る・新しく作る</button>
     </div>
@@ -151,7 +157,11 @@ dialog::backdrop{background:rgba(20,0,10,.6)}
       <button class="main" id="jJoin" type="button">部屋に入る</button>
     </div>
     <div class="or">または</div>
-    <button class="sub" id="jMake" type="button">新しい部屋を作る（幹事）</button>
+    <div class="box" id="jMakeBox">
+      <h2>新しい部屋を作る（幹事）</h2>
+      <input id="jRoomName" maxlength="20" placeholder="部屋の名前（例：12月の食事会）" autocomplete="off">
+      <button class="main" id="jMake" type="button">部屋を作る</button>
+    </div>
     <p class="err" id="jErr" style="text-align:center"></p>
   </div>
 </div>
@@ -161,7 +171,7 @@ dialog::backdrop{background:rgba(20,0,10,.6)}
     <h1>食卓トークゲーム<small>みんなのスマホでつながる版</small></h1>
     <div class="hbtns"><button class="order" id="ordBtn" type="button">順番決め</button><button class="ghost" id="setBtn" type="button">招待</button></div>
   </header>
-  <div class="rbar"><span class="roomtag">合言葉 <b id="rCode"></b>　<span class="conn" id="conn"></span></span><button class="exit" id="leave2" type="button">部屋を出る</button></div>
+  <div class="rbar"><span class="roomtag"><b id="rName" style="letter-spacing:0;color:var(--ink)"></b> 合言葉 <b id="rCode"></b>　<span class="conn" id="conn"></span></span><button class="exit" id="leave2" type="button">部屋を出る</button></div>
   <nav class="tabs" id="tabs" aria-label="モード"></nav>
   <div class="lv" id="lv" role="group" aria-label="深さ"></div>
   <div class="turn" id="turn" aria-label="順番"></div>
@@ -204,6 +214,7 @@ dialog::backdrop{background:rgba(20,0,10,.6)}
     <div class="row"><button class="sub2" id="shareBtn" type="button">招待リンクを送る</button><button class="sub2" id="copyBtn" type="button">リンクをコピー</button></div>
     <p class="inv" id="invUrl"></p>
     <p>合言葉 <b id="dCode"></b> を入力して入ることもできます。</p>
+    <div class="row" id="rnBox" style="display:none"><input id="rnIn" maxlength="20" placeholder="部屋の名前" autocomplete="off" style="flex:1 1 auto;width:auto"><button class="sub2" id="rnOk" type="button" style="flex:none">名前を変える</button></div>
     <h2 style="font-size:18px">部屋のメンバー</h2>
     <p>帰った人は「外す」で順番から外せます。</p>
     <div class="mem" id="mem"></div>
@@ -314,10 +325,35 @@ const rid=()=>Math.random().toString(36).slice(2,10);
 $('jName').value=LS.get('lt_name')||'';
 $('jCode').value=LS.get('lt_code')||'';
 const qRoom=(new URLSearchParams(location.search).get('room')||'').replace(/\D/g,'').slice(0,4);
-if(qRoom.length==4){$('jCode').value=qRoom;$('jInvCode').textContent=qRoom;$('jInv').style.display='';$('jManual').style.display='none';$('jMake').style.display='none';document.querySelector('.or').style.display='none'}
+if(qRoom.length==4){$('jCode').value=qRoom;$('jInvCode').textContent=qRoom;$('jInv').style.display='';$('jManual').style.display='none';$('jMakeBox').style.display='none';$('jListBox').style.display='none';db&&db.ref('rooms/'+qRoom+'/name').once('value').then(x=>{$('jInvName').textContent=x.val()||'名前のない部屋'}).catch(()=>{});document.querySelector('.or').style.display='none'}
 $('jInvGo').onclick=()=>enter(qRoom,false);
-function plainJoin(){$('jInv').style.display='none';$('jManual').style.display='';$('jMake').style.display='';document.querySelector('.or').style.display='';$('jCode').value=''}
+function plainJoin(){$('jInv').style.display='none';$('jManual').style.display='';$('jMakeBox').style.display='';document.querySelector('.or').style.display='';$('jCode').value='';renderList()}
 $('jInvNo').onclick=()=>{plainJoin();try{history.replaceState(null,'',location.pathname)}catch(e){}};
+function rooms(){try{return JSON.parse(LS.get('lt_rooms')||'[]')}catch(e){return[]}}
+function saveRooms(a){LS.set('lt_rooms',JSON.stringify(a.slice(0,20)))}
+function rememberRoom(c,name,owner){const a=rooms().filter(x=>x.c!==c);a.unshift({c,name:name||'',owner:!!owner,at:Date.now()});saveRooms(a)}
+function forgetRoom(c){saveRooms(rooms().filter(x=>x.c!==c))}
+let listDel={};
+function renderList(){
+  const a=rooms();
+  if(qRoom.length==4&&$('jInv').style.display!='none'){$('jListBox').style.display='none';return}
+  $('jListBox').style.display=a.length?'':'none';
+  $('jList').innerHTML=a.map(x=>`<div><span><b>${esc(x.name||'名前のない部屋')}</b><small>合言葉 ${esc(x.c)}${x.owner?'・自分が作成':''}</small></span><button type="button" class="go" data-go="${esc(x.c)}">入る</button>${x.owner?`<button type="button" class="del" data-del="${esc(x.c)}">${listDel[x.c]&&Date.now()-listDel[x.c]<4000?'本当に削除':'削除'}</button>`:`<button type="button" class="del" data-forget="${esc(x.c)}">一覧から消す</button>`}</div>`).join('');
+}
+$('jList').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.go){const c=b.dataset.go;
+    try{const x=await db.ref('rooms/'+c+'/at').once('value');if(!x.exists()){forgetRoom(c);renderList();$('jListMsg').textContent='その部屋はもうありません';return}}catch(err){}
+    enter(c,false);return}
+  if(b.dataset.forget){forgetRoom(b.dataset.forget);renderList();return}
+  const c=b.dataset.del;
+  if(!(listDel[c]&&Date.now()-listDel[c]<4000)){listDel[c]=Date.now();renderList();$('jListMsg').textContent='もう一度押すと削除します（入っている人は全員退出）';return}
+  try{const o=await db.ref('rooms/'+c+'/owner').once('value');
+    if(o.exists()&&o.val()!==LS.get('lt_me_'+c)){$('jListMsg').textContent='作成者ではないので削除できません';return}
+    await db.ref('rooms/'+c).remove();forgetRoom(c);LS.del('lt_me_'+c);$('jListMsg').textContent='削除しました';renderList()}
+  catch(err){$('jListMsg').textContent='削除できませんでした：'+(err&&err.message||err)}
+};
+renderList();
 const invUrl=c=>location.origin+location.pathname+'?room='+c;
 function showInvite(){
   const u=invUrl(code);$('invUrl').textContent=u;
@@ -337,15 +373,15 @@ async function enter(c,make){
   try{
     const ref=db.ref('rooms/'+c);
     if(!make){const ex=await ref.child('at').once('value');if(!ex.exists()){$('jErr').textContent='その合言葉の部屋が見つかりません';return}}
-    else await ref.update({at:now(),owner:LS.get('lt_me_'+c)||(LS.set('lt_me_'+c,rid()),LS.get('lt_me_'+c))});
+    else await ref.update({at:now(),name:$('jRoomName').value.trim().slice(0,20)||null,owner:LS.get('lt_me_'+c)||(LS.set('lt_me_'+c,rid()),LS.get('lt_me_'+c))});
     me=LS.get('lt_me_'+c)||rid();LS.set('lt_me_'+c,me);LS.set('lt_name',n);LS.set('lt_code',c);
     await ref.child('members/'+me).update({n,at:now()});
     code=c;rRef=ref;
     $('joinView').style.display='none';$('gameView').style.display='';
     $('rCode').textContent=c;$('dCode').textContent=c;
     try{history.replaceState(null,'','?room='+c)}catch(e){}
-    if(make){showInvite();setTimeout(()=>{renderMem();$('dlg').showModal()},300)}
-    ref.on('value',s=>{R=s.val()||{};render()});
+    if(make){$('jRoomName').value='';showInvite();setTimeout(()=>{renderMem();$('dlg').showModal()},300)}
+    ref.on('value',s=>{R=s.val()||{};if(code&&R.at)rememberRoom(code,R.name,R.owner===me);render()});
     db.ref('.info/connected').on('value',s=>{$('conn').textContent=s.val()?'● 接続OK':'○ 接続中…'});
   }catch(e){$('jErr').textContent='つなげませんでした：'+(e&&e.message||e)}
 }
@@ -376,7 +412,7 @@ const st=()=>R.st||{mode:'talk',lv:0,ti:0};
 let lastN=null,omode='ten';
 function render(){
   if(!mem()[me]){ // removed by someone
-    if(code){const c=code;rRef.off();code=null;LS.del('lt_code');try{history.replaceState(null,'',location.pathname)}catch(e){}plainJoin();$('gameView').style.display='none';$('joinView').style.display='';$('jErr').textContent=R.at?'部屋から外されました。もう一度入れます。':'部屋 '+c+' は削除されました'}
+    if(code){const c=code;rRef.off();code=null;LS.del('lt_code');try{history.replaceState(null,'',location.pathname)}catch(e){}plainJoin();$('gameView').style.display='none';$('joinView').style.display='';if(!R.at)forgetRoom(c);$('jErr').textContent=R.at?'部屋から外されました。もう一度入れます。':'部屋 '+c+' は削除されました';renderList()}
     return;
   }
   const S=st(),o=order();
@@ -404,6 +440,7 @@ function render(){
   renderMem();renderTen();renderRand();
 }
 function renderMem(){
+  $('rName').textContent=R.name||'';if(R.owner===me&&document.activeElement!==$('rnIn'))$('rnIn').value=R.name||'';$('rnBox').style.display=R.owner===me?'':'none';
   const own=R.owner===me;$('delRoom').style.display=own?'':'none';if(!own)$('delMsg').textContent='';
   const o=order();
   $('mem').innerHTML=o.map(u=>`<div><span>${esc(nm(u))}${u==me?'（自分）':''}</span>${u==me?'':`<button type="button" data-rm="${esc(u)}">外す</button>`}</div>`).join('');
@@ -443,11 +480,12 @@ $('delRoom').onclick=()=>{
   if(Date.now()-delArm>4000){delArm=Date.now();$('delMsg').textContent='もう一度押すと、この部屋が削除されて全員が最初の画面に戻ります';return}
   const c=code;$('dlg').close();rRef.off();code=null;
   rRef.remove().catch(e=>{$('jErr').textContent='削除できませんでした：'+(e&&e.message||e)});
-  LS.del('lt_code');LS.del('lt_me_'+c);try{history.replaceState(null,'',location.pathname)}catch(e){}
+  LS.del('lt_code');LS.del('lt_me_'+c);forgetRoom(c);try{history.replaceState(null,'',location.pathname)}catch(e){}
   plainJoin();$('gameView').style.display='none';$('joinView').style.display='';$('jErr').textContent='部屋 '+c+' を削除しました';$('delMsg').textContent='';
 };
+$('rnOk').onclick=()=>{if(R.owner!==me)return;rRef.child('name').set($('rnIn').value.trim().slice(0,20)||null);$('rnOk').textContent='変えました';setTimeout(()=>$('rnOk').textContent='名前を変える',1200)};
 $('leave2').onclick=()=>$('leave').onclick();
-$('leave').onclick=()=>{const c=code;$('dlg').close();rRef.off();code=null;rRef.child('members/'+me).remove();LS.del('lt_code');LS.del('lt_me_'+c);try{history.replaceState(null,'',location.pathname)}catch(e){}plainJoin();$('gameView').style.display='none';$('joinView').style.display='';$('jErr').textContent='部屋を出ました'};
+$('leave').onclick=()=>{const c=code;$('dlg').close();rRef.off();code=null;rRef.child('members/'+me).remove();LS.del('lt_code');try{history.replaceState(null,'',location.pathname)}catch(e){}plainJoin();$('gameView').style.display='none';$('joinView').style.display='';$('jErr').textContent='部屋を出ました'};
 
 /* ---- order dialog ---- */
 function oTab(m){omode=m;document.querySelectorAll('#otabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o==m));
