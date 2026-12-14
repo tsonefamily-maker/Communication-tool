@@ -123,6 +123,31 @@ dialog::backdrop{background:rgba(20,0,10,.6)}
 .rbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg2);border-radius:999px;padding:4px 4px 4px 16px}
 .exit{background:var(--ink);color:var(--cink);font-size:14px;min-height:40px;flex:none}
 .rlist{display:flex;flex-direction:column;gap:8px}.rlist div{display:flex;align-items:center;gap:6px;background:#fff;border-radius:14px;padding:8px 8px 8px 12px}.rlist span{flex:1;display:flex;flex-direction:column;line-height:1.3}.rlist small{font-size:12px;color:#7a3a52}.rlist button{min-height:40px;padding:0 12px;font-size:13px}.rlist .go{background:var(--acc);color:var(--cink)}.rlist .del{background:#f6c9b8;color:var(--cink)}
+.fxlayer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+.fxlayer span{position:absolute;bottom:-5vh;line-height:1;animation:stup var(--d) cubic-bezier(.2,.6,.4,1) var(--dl) both;will-change:transform,opacity}
+@keyframes stup{0%{transform:translate(0,0) scale(.6) rotate(0);opacity:0}10%{opacity:1}50%{transform:translate(var(--dx),-55vh) scale(1.1) rotate(var(--r))}100%{transform:translate(calc(var(--dx)*-1),-112vh) scale(1) rotate(0);opacity:0}}
+.bubbles{position:fixed;left:0;right:0;top:calc(10px + env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;z-index:21;padding:0 12px}
+.bub{position:relative;max-width:min(92vw,520px);background:#fff;border:4px solid #ff8c14;color:#14285a;border-radius:22px;padding:10px 18px 12px;font-weight:900;font-size:22px;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:bin .35s cubic-bezier(.2,1.4,.4,1);text-align:center;overflow-wrap:anywhere}
+.bub small{display:block;font-size:12px;color:#ff8c14;font-weight:700}
+.bub::after{content:"";position:absolute;left:50%;bottom:-14px;margin-left:-10px;border:10px solid transparent;border-top-color:#ff8c14;border-bottom:0}
+.bub.out{transition:opacity .4s,transform .4s;opacity:0;transform:translateY(-8px)}
+@keyframes bin{from{transform:scale(.6);opacity:0}}
+@media(prefers-reduced-motion:reduce){.fxlayer span{animation-duration:.01s}.bub{animation:none}}
+.rxbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;gap:6px;align-items:center;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--bg2);box-shadow:0 -6px 18px rgba(0,0,0,.25)}
+.stamps{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+.stamps button{flex:none;background:var(--bg);font-size:24px;min-height:44px;min-width:44px;padding:0 6px;touch-action:manipulation}
+.cbtn{flex:none;background:var(--acc);color:var(--cink);font-size:14px;padding:0 12px}
+.cpanel{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));z-index:16;background:var(--card);color:var(--cink);border-radius:20px 20px 0 0;padding:14px;display:flex;flex-direction:column;gap:10px;max-height:55vh;overflow:auto;box-shadow:0 -6px 18px rgba(0,0,0,.25)}
+.cpanel input{font-size:16px;border:2px solid #e7b4a3;background:#fff;color:var(--cink);border-radius:14px;padding:8px 12px;min-height:44px}
+.phr{display:flex;flex-wrap:wrap;gap:6px}
+.phr button{background:#fff;color:var(--cink);font-size:14px;min-height:40px;padding:0 12px;border:2px solid #ff8c14}
+.phr button.edit{border-color:#c0203f}
+body.live{padding-bottom:72px}
+.qlist{display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow:auto}
+.qlist div{display:flex;gap:6px;align-items:center}
+.qlist input{flex:1;font-size:16px;border:2px solid #e7b4a3;background:#fff;color:var(--cink);border-radius:12px;padding:8px 10px;min-height:44px}
+.qlist button{flex:none;background:#f6c9b8;color:var(--cink);min-height:44px;padding:0 12px;font-size:13px}
+.otabs button{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qr{background:#fff;border-radius:18px;padding:14px;display:flex;justify-content:center}.qr svg{width:min(240px,100%);height:auto}
 .inv{word-break:break-all;font-size:13px}
 .mem{display:flex;flex-direction:column;gap:6px}
@@ -130,10 +155,54 @@ dialog::backdrop{background:rgba(20,0,10,.6)}
 .mem div span{flex:1}
 .mem button{background:#f6c9b8;color:var(--cink);min-height:38px;padding:0 12px;font-size:13px}
 </style>
+<style>
+:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light;--bg:#ef4f6f;--bg2:rgba(255,255,255,.2);--card:#fffaf2;--cink:#3a1630;--ink:#fff;--mut:#ffe9ef;--acc:#ffd93b;--hot:#ff7b2e}
+body{background:linear-gradient(135deg,#ff5f7e,#ff8a3d 45%,#ffb83b 70%,#ff5f9e);background-size:300% 300%;animation:bgmove 18s ease-in-out infinite alternate}
+@keyframes bgmove{to{background-position:100% 100%}}
+body::before{content:"";position:fixed;inset:-20%;pointer-events:none;z-index:-1;background:
+ radial-gradient(circle at 12% 20%,rgba(255,255,255,.35) 0 22px,transparent 23px),
+ radial-gradient(circle at 85% 15%,rgba(255,240,120,.45) 0 34px,transparent 35px),
+ radial-gradient(circle at 70% 70%,rgba(255,255,255,.25) 0 46px,transparent 47px),
+ radial-gradient(circle at 20% 80%,rgba(120,220,255,.35) 0 28px,transparent 29px),
+ radial-gradient(circle at 45% 45%,rgba(255,255,255,.18) 0 60px,transparent 61px);
+ animation:float 22s ease-in-out infinite alternate}
+@keyframes float{to{transform:translate(6%,-8%) rotate(8deg)}}
+h1{text-shadow:0 2px 0 rgba(0,0,0,.12)}
+.card{box-shadow:0 14px 0 -6px rgba(255,255,255,.45),0 22px 40px rgba(120,0,40,.25)}
+.card::after{background:linear-gradient(135deg,#ffd93b,#ff8a3d);animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.card.pop{animation:flip .6s cubic-bezier(.2,1.2,.4,1)}
+@keyframes flip{0%{transform:perspective(900px) rotateY(90deg) scale(.9);opacity:.3}60%{transform:perspective(900px) rotateY(-8deg)}100%{transform:none}}
+button{transition:transform .12s ease,filter .12s}
+button:active:not(:disabled){transform:scale(.93);filter:brightness(1.08)}
+.main{box-shadow:0 6px 0 #e0a800;background:linear-gradient(180deg,#ffe46b,#ffd02b)}
+.main:active:not(:disabled){box-shadow:0 2px 0 #e0a800;transform:translateY(4px)}
+.deep{box-shadow:0 5px 0 #d4581a}
+.turn span.on{animation:pulse 1.4s ease-in-out infinite;background:#fff;color:#ef4f6f}
+.turn span.on b{color:#ef4f6f}
+@keyframes pulse{50%{transform:scale(1.08);box-shadow:0 0 0 6px rgba(255,255,255,.3)}}
+.tabs button[aria-pressed=true],.lv button[aria-pressed=true]{animation:pick .3s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pick{from{transform:scale(.85)}}
+.tres div{animation:rowin .45s cubic-bezier(.2,1.2,.4,1) both;animation-delay:calc(var(--i,0)*90ms)}
+@keyframes rowin{from{transform:translateX(-30px);opacity:0}}
+.cd{background:linear-gradient(160deg,#ef4f6f,#ff8a3d)}
+.cd b{animation:num .9s cubic-bezier(.2,1.5,.4,1)}
+.cd.go{background:linear-gradient(160deg,#ffe46b,#ffb83b)}
+.cd.go b{animation:go .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes num{0%{transform:scale(2.2);opacity:0}40%{transform:scale(.9);opacity:1}100%{transform:scale(1)}}
+@keyframes go{from{transform:scale(.3) rotate(-10deg)}}
+.rbar,.rules,.turn span,.tabs button,.lv{backdrop-filter:blur(4px)}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:30}
+.confetti i{position:absolute;top:-4vh;width:10px;height:14px;border-radius:2px;animation:fall var(--d) linear var(--dl) forwards}
+@keyframes fall{to{transform:translate(var(--x),112vh) rotate(var(--r))}}
+.join .box{animation:rowin .5s cubic-bezier(.2,1.2,.4,1) both}
+.join .box:nth-child(2){animation-delay:.08s}.join .box:nth-child(3){animation-delay:.16s}.join .box:nth-child(4){animation-delay:.24s}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
 </head>
 <body>
 <div class="wrap" id="joinView">
-  <header><h1>食卓トークゲーム<small>みんなのスマホでつながる版（v8）</small></h1></header>
+  <header><h1>食卓トークゲーム<small>みんなのスマホでつながる版（v10）</small></h1></header>
   <div class="join">
     <div class="box">
       <h2>あなたの名前</h2>
@@ -191,6 +260,7 @@ dialog::backdrop{background:rgba(20,0,10,.6)}
       <button class="deep" id="deepBtn" type="button">深掘りする</button>
     </div>
     <button class="main" id="next" type="button">カードを引く</button>
+    <button class="sub" id="qEditBtn" type="button">お題を編集する</button>
   </section>
   <details class="rules">
     <summary>遊び方とルール</summary>
@@ -206,6 +276,30 @@ dialog::backdrop{background:rgba(20,0,10,.6)}
   </details>
 </div>
 
+<div class="fxlayer" id="fxlayer" aria-hidden="true"></div>
+<div class="bubbles" id="bubbles" aria-live="polite"></div>
+<div class="rxbar" id="rxbar" style="display:none">
+  <div class="stamps" id="stamps"></div>
+  <button type="button" class="cbtn" id="cbtn" aria-expanded="false">💬 コメント</button>
+</div>
+<div class="cpanel" id="cpanel" style="display:none">
+  <div class="phr" id="phr"></div>
+  <form class="row" id="cform"><input id="cin" maxlength="40" placeholder="コメントを入力" autocomplete="off" style="flex:1 1 auto;width:auto"><button class="sub2" type="submit" style="flex:none">送る</button></form>
+  <div class="row"><button class="sub2" id="phrAdd" type="button">入力中の文を定型に追加</button><button class="sub2" id="phrEdit" type="button">定型を編集</button></div>
+</div>
+<dialog id="qdlg">
+  <div class="dlg">
+    <h2>お題を編集</h2>
+    <p>変えたお題は、この部屋の全員のカードに反映されます。</p>
+    <div class="otabs" id="qeMode" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div>
+    <div class="otabs" id="qeLv" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+    <p id="qeNote"></p>
+    <div class="qlist" id="qeList"></div>
+    <div class="row"><input id="qeNew" maxlength="80" placeholder="新しいお題" autocomplete="off" style="flex:1 1 auto;width:auto"><button class="sub2" id="qeAdd" type="button" style="flex:none">追加</button></div>
+    <button class="sub2" id="qeReset" type="button">このモード・深さを最初の状態に戻す</button>
+    <button class="main" id="qeClose" type="button">閉じる</button>
+  </div>
+</dialog>
 <dialog id="dlg">
   <div class="dlg">
     <h2>みんなを招待</h2>
@@ -381,6 +475,7 @@ async function enter(c,make){
     $('rCode').textContent=c;$('dCode').textContent=c;
     try{history.replaceState(null,'','?room='+c)}catch(e){}
     if(make){$('jRoomName').value='';showInvite();setTimeout(()=>{renderMem();$('dlg').showModal()},300)}
+    startFx(ref);
     ref.on('value',s=>{R=s.val()||{};if(code&&R.at)rememberRoom(code,R.name,R.owner===me);render()});
     db.ref('.info/connected').on('value',s=>{$('conn').textContent=s.val()?'● 接続OK':'○ 接続中…'});
   }catch(e){$('jErr').textContent='つなげませんでした：'+(e&&e.message||e)}
@@ -412,7 +507,7 @@ const st=()=>R.st||{mode:'talk',lv:0,ti:0};
 let lastN=null,omode='ten';
 function render(){
   if(!mem()[me]){ // removed by someone
-    if(code){const c=code;rRef.off();code=null;LS.del('lt_code');try{history.replaceState(null,'',location.pathname)}catch(e){}plainJoin();$('gameView').style.display='none';$('joinView').style.display='';if(!R.at)forgetRoom(c);$('jErr').textContent=R.at?'部屋から外されました。もう一度入れます。':'部屋 '+c+' は削除されました';renderList()}
+    if(code){const c=code;rRef.off();stopFx();code=null;LS.del('lt_code');try{history.replaceState(null,'',location.pathname)}catch(e){}plainJoin();$('gameView').style.display='none';$('joinView').style.display='';if(!R.at)forgetRoom(c);$('jErr').textContent=R.at?'部屋から外されました。もう一度入れます。':'部屋 '+c+' は削除されました';renderList()}
     return;
   }
   const S=st(),o=order();
@@ -437,7 +532,7 @@ function render(){
     $('hint').textContent=S.h||(S.mode=='yubi'?'「せーの！」で指さし。一番多く指された人が理由を話そう。':m.hint);
     $('next').textContent='次のカード';
   }
-  renderMem();renderTen();renderRand();
+  renderMem();renderTen();renderRand();if($('qdlg').open)qeRender();
 }
 function renderMem(){
   $('rName').textContent=R.name||'';if(R.owner===me&&document.activeElement!==$('rnIn'))$('rnIn').value=R.name||'';$('rnBox').style.display=R.owner===me?'':'none';
@@ -447,8 +542,9 @@ function renderMem(){
 }
 
 /* ---- card actions ---- */
+function pool(mode,lv){const o=R.qs&&R.qs[mode+lv];return o?(o.a||[]):Q[mode][lv]}
 function draw(mode,lv){
-  const p=Q[mode][lv],k=mode+lv;used[k]=used[k]||[];
+  const p=pool(mode,lv),k=mode+lv;if(!p.length)return 'このモード・深さのお題がありません。「お題を編集する」から追加してください';used[k]=used[k]||[];
   if(used[k].length>=p.length)used[k]=[];
   let i;do{i=Math.floor(Math.random()*p.length)}while(used[k].includes(i)&&p.length>1);
   used[k].push(i);return p[i];
@@ -469,6 +565,29 @@ $('guessers').onclick=e=>{
   rRef.child('pts/'+u).transaction(v=>Math.max(0,(v||0)+(on?1:-1)));
 };
 
+/* ---- お題の編集（部屋ごとに保存） ---- */
+let qeM='talk',qeL=0;
+function qeRender(){
+  $('qeMode').innerHTML=MODES.map(m=>`<button type="button" data-m="${m.id}" aria-pressed="${qeM==m.id}">${m.name}</button>`).join('');
+  $('qeLv').innerHTML=LV.map((l,i)=>`<button type="button" data-l="${i}" aria-pressed="${qeL==i}">${l}</button>`).join('');
+  const p=pool(qeM,qeL),changed=!!(R.qs&&R.qs[qeM+qeL]);
+  $('qeNote').textContent=(qeM=='yosou'?'{n} のところに主役の名前が入ります。':'')+`${p.length}問${changed?'（編集済み）':'（最初の状態）'}`;
+  if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#qeList'))return;
+  $('qeList').innerHTML=p.map((q,i)=>`<div><input data-i="${i}" value="${esc(q)}" maxlength="80" aria-label="お題${i+1}"><button type="button" data-del="${i}">削除</button></div>`).join('');
+}
+function qeSave(a){rRef.child('qs/'+qeM+qeL).set({v:1,a:a.filter(x=>x&&x.trim()).map(x=>x.trim().slice(0,80))})}
+$('qEditBtn').onclick=()=>{const S=st();qeM=S.mode||'talk';qeL=S.lv||0;qeRender();$('qdlg').showModal()};
+$('qeClose').onclick=()=>$('qdlg').close();
+$('qeMode').onclick=e=>{const b=e.target.closest('button');if(b){qeM=b.dataset.m;document.activeElement.blur();qeRender()}};
+$('qeLv').onclick=e=>{const b=e.target.closest('button');if(b){qeL=+b.dataset.l;document.activeElement.blur();qeRender()}};
+$('qeList').addEventListener('change',e=>{const i=e.target.dataset.i;if(i==null)return;const a=pool(qeM,qeL).slice();a[+i]=e.target.value;qeSave(a);e.target.blur()});
+$('qeList').onclick=e=>{const d=e.target.dataset.del;if(d==null)return;const a=pool(qeM,qeL).slice();a.splice(+d,1);qeSave(a);setTimeout(qeRender,50)};
+$('qeAdd').onclick=()=>{const v=$('qeNew').value.trim();if(!v)return;qeSave(pool(qeM,qeL).concat([v]));$('qeNew').value='';setTimeout(()=>{qeRender();const l=$('qeList');l.scrollTop=l.scrollHeight},50)};
+$('qeNew').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();$('qeAdd').onclick()}};
+let qeArm=0;
+$('qeReset').onclick=()=>{if(Date.now()-qeArm>4000){qeArm=Date.now();$('qeReset').textContent='もう一度押すと最初の状態に戻します';setTimeout(()=>$('qeReset').textContent='このモード・深さを最初の状態に戻す',4000);return}
+  rRef.child('qs/'+qeM+qeL).remove();$('qeReset').textContent='このモード・深さを最初の状態に戻す';setTimeout(qeRender,50)};
+
 /* ---- members ---- */
 $('setBtn').onclick=()=>{showInvite();renderMem();$('dlg').showModal()};
 $('dClose').onclick=()=>$('dlg').close();
@@ -478,14 +597,14 @@ let delArm=0;
 $('delRoom').onclick=()=>{
   if(R.owner!==me)return;
   if(Date.now()-delArm>4000){delArm=Date.now();$('delMsg').textContent='もう一度押すと、この部屋が削除されて全員が最初の画面に戻ります';return}
-  const c=code;$('dlg').close();rRef.off();code=null;
+  const c=code;$('dlg').close();rRef.off();stopFx();code=null;
   rRef.remove().catch(e=>{$('jErr').textContent='削除できませんでした：'+(e&&e.message||e)});
   LS.del('lt_code');LS.del('lt_me_'+c);forgetRoom(c);try{history.replaceState(null,'',location.pathname)}catch(e){}
   plainJoin();$('gameView').style.display='none';$('joinView').style.display='';$('jErr').textContent='部屋 '+c+' を削除しました';$('delMsg').textContent='';
 };
 $('rnOk').onclick=()=>{if(R.owner!==me)return;rRef.child('name').set($('rnIn').value.trim().slice(0,20)||null);$('rnOk').textContent='変えました';setTimeout(()=>$('rnOk').textContent='名前を変える',1200)};
 $('leave2').onclick=()=>$('leave').onclick();
-$('leave').onclick=()=>{const c=code;$('dlg').close();rRef.off();code=null;rRef.child('members/'+me).remove();LS.del('lt_code');try{history.replaceState(null,'',location.pathname)}catch(e){}plainJoin();$('gameView').style.display='none';$('joinView').style.display='';$('jErr').textContent='部屋を出ました'};
+$('leave').onclick=()=>{const c=code;$('dlg').close();rRef.off();stopFx();code=null;rRef.child('members/'+me).remove();LS.del('lt_code');try{history.replaceState(null,'',location.pathname)}catch(e){}plainJoin();$('gameView').style.display='none';$('joinView').style.display='';$('jErr').textContent='部屋を出ました'};
 
 /* ---- order dialog ---- */
 function oTab(m){omode=m;document.querySelectorAll('#otabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o==m));
@@ -494,8 +613,8 @@ $('otabs').onclick=e=>{const b=e.target.closest('button');if(b)oTab(b.dataset.o)
 $('ordBtn').onclick=()=>{$('odlg').showModal();render()};
 $('oClose').onclick=()=>$('odlg').close();
 let pending=null;
-$('oApply').onclick=()=>{if(!pending)return;rRef.update({order:pending,'st/ti':0});$('odlg').close()};
-const resRow=(i,u,txt,sub)=>`<div class="${u==me?'me':''}"><b>${i}</b><span>${esc(nm(u))}${txt?'　'+esc(txt):''}</span><span>${esc(sub||'')}</span></div>`;
+$('oApply').onclick=()=>{if(!pending)return;rRef.update({order:pending,'st/ti':0});$('odlg').close();confetti(80)};
+const resRow=(i,u,txt,sub)=>`<div class="${u==me?'me':''}" style="--i:${i}"><b>${i}</b><span>${esc(nm(u))}${txt?'　'+esc(txt):''}</span><span>${esc(sub||'')}</span></div>`;
 
 /* random */
 function renderRand(){
@@ -520,8 +639,8 @@ function overlay(target,serverClock,onGo){
     const ms=target-(serverClock?now():Date.now());
     if(ms<=0){clearInterval(tWait);onGo(-ms);
       cd.className='cd on go';$('cdn').textContent='スタート！';$('cds').textContent='心の中で10秒数えて「ストップ」';
-      beep(1320,450);buzz(400);setTimeout(()=>{cd.className='cd'},900);return}
-    const sec=Math.ceil(ms/1000);if(sec!==last){last=sec;$('cdn').textContent=sec;if(sec<=3){beep(660,120);buzz(80)}}
+      beep(1320,450);buzz(400);confetti(50);setTimeout(()=>{cd.className='cd'},900);return}
+    const sec=Math.ceil(ms/1000);if(sec!==last){last=sec;const n=$('cdn');n.textContent=sec;n.style.animation='none';void n.offsetWidth;n.style.animation='';if(sec<=3){beep(660,120);buzz(80)}}
   },20);
 }
 function goRun(r,late){t0=performance.now()-late;run=r;$('tstop').style.display='flex';$('tstop').disabled=false;$('tstop').firstChild.textContent='ストップ';$('tstopName').textContent=nm(me);$('tready').style.display='none'}
@@ -554,6 +673,7 @@ function renderTen(){
   if(all||!T)$('tstop').style.display='none';
   if(!T){$('tlist').innerHTML='';$('tres').innerHTML='';$('tmsg').textContent='';pending=null;$('oApply').disabled=true;return}
   if(all){
+    if(T.r!==window.__cel){window.__cel=T.r;setTimeout(()=>confetti(70),100)}
     const r=o.map(u=>({u,t:tms[u],d:Math.abs(tms[u]-10)})).sort((a,b)=>b.d-a.d);
     $('tlist').innerHTML='';
     $('tmsg').textContent=`${nm(r[0].u)} から！（一番10秒から遠かった）`;
@@ -567,6 +687,81 @@ function renderTen(){
 }
 
 setInterval(()=>{if(code&&$('odlg').open)renderTen()},3000);
+function confetti(n){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const host=document.querySelector('dialog[open]')||document.body;
+  const w=document.createElement('div');w.className='confetti';
+  const C=['#ffd93b','#ff5f7e','#4fd1ff','#7bea6b','#ffffff','#ff8a3d','#b78cff'];
+  for(let i=0;i<(n||60);i++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.background=C[i%C.length];
+    e.style.setProperty('--x',((Math.random()-.5)*30)+'vw');e.style.setProperty('--r',(Math.random()*900-450)+'deg');
+    e.style.setProperty('--d',(1.6+Math.random()*1.6)+'s');e.style.setProperty('--dl',(Math.random()*.4)+'s');w.appendChild(e)}
+  host.appendChild(w);setTimeout(()=>w.remove(),3800);
+}
+/* ---- スタンプ・コメント（video-call-effects から移植） ---- */
+const STAMPS=[['👍','いいね'],['👏','拍手'],['🙇','ありがとう'],['🙏','お願いします'],['🎉','おめでとう'],['💡','なるほど'],['😂','笑'],['❤️','感謝']];
+const DEFAULT_PHRASES=['ありがとうございます！','よろしくお願いします','助かります','ファイトー！','お疲れ様でした','いい感じですね','はぁ～、疲れた','ガーン・・・'];
+const MAX_PHRASES=20,MAX_ACTIVE=80,BUB_SEC=3;
+let fxQ=null,fxSeen=[],fxJoin=0,editMode=false;
+function phrases(){try{const a=JSON.parse(LS.get('lt_phrases')||'null');if(Array.isArray(a))return a}catch(e){}return DEFAULT_PHRASES.slice()}
+function savePhrases(a){LS.set('lt_phrases',JSON.stringify(a.slice(0,MAX_PHRASES)))}
+$('stamps').innerHTML=STAMPS.map((x,i)=>`<button type="button" data-s="${i}" aria-label="${x[1]}" title="${x[1]}">${x[0]}</button>`).join('');
+function renderPhr(){
+  $('phr').innerHTML=phrases().map((p,i)=>`<button type="button" data-p="${i}" class="${editMode?'edit':''}">${editMode?'✕ ':''}${esc(p)}</button>`).join('');
+  $('phrEdit').textContent=editMode?'編集をおわる':'定型を編集';
+  $('phrAdd').disabled=phrases().length>=MAX_PHRASES;
+}
+function startFx(ref){
+  stopFx();fxJoin=now();fxSeen=[];
+  document.body.classList.add('live');$('rxbar').style.display='flex';
+  fxQ=ref.child('fx').limitToLast(20);
+  fxQ.on('child_added',sn=>{
+    const v=sn.val();fxSeen.push(sn.key);
+    if(!v||typeof v.t!='number'||v.t<fxJoin-2000||now()-v.t>8000)return;
+    if(v.k=='s'&&STAMPS[v.v])flyStamp(STAMPS[v.v][0]);
+    else if(v.k=='c'&&typeof v.v=='string')showBubble(v.v.slice(0,40),String(v.n||'').slice(0,12));
+  });
+}
+function stopFx(){if(fxQ){fxQ.off();fxQ=null}document.body.classList.remove('live');$('rxbar').style.display='none';$('cpanel').style.display='none';$('fxlayer').innerHTML='';$('bubbles').innerHTML=''}
+function sendFx(k,v){
+  if(!rRef)return;
+  rRef.child('fx').push({k,v,n:nm(me),t:now()});
+  if(fxSeen.length>40){fxSeen.splice(0,fxSeen.length-20).forEach(key=>rRef.child('fx/'+key).remove())}
+}
+function flyStamp(ch){
+  const L=$('fxlayer');
+  // 1回押すと数個まとめて流れる（運動会アプリの応援スタンプと同じ感じ）
+  for(let i=0;i<3;i++){
+    if(L.children.length>=MAX_ACTIVE)return;
+    const e=document.createElement('span');e.textContent=ch;
+    const vh=innerHeight/100;
+    e.style.left=(4+Math.random()*88)+'%';
+    e.style.fontSize=((6+Math.random()*5)*vh)+'px';
+    e.style.setProperty('--dx',((Math.random()-.5)*11)+'vh');
+    e.style.setProperty('--r',((Math.random()-.5)*50)+'deg');
+    e.style.setProperty('--d',(2.4+Math.random()*1.8)+'s');
+    e.style.setProperty('--dl',(Math.random()*.6)+'s');
+    e.addEventListener('animationend',()=>e.remove());
+    L.appendChild(e);
+  }
+}
+function showBubble(text,who){
+  const B=$('bubbles');
+  while(B.children.length>=3)B.firstChild.remove();
+  const d=document.createElement('div');d.className='bub';
+  const sm=document.createElement('small');sm.textContent=who;d.appendChild(sm);
+  d.appendChild(document.createTextNode(text));
+  B.appendChild(d);
+  setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),450)},BUB_SEC*1000);
+}
+$('stamps').addEventListener('click',e=>{const b=e.target.closest('button');if(b)sendFx('s',+b.dataset.s)});
+$('cbtn').onclick=()=>{const open=$('cpanel').style.display=='none';$('cpanel').style.display=open?'flex':'none';$('cbtn').setAttribute('aria-expanded',open);if(open){editMode=false;renderPhr()}};
+$('phr').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.p,a=phrases();
+  if(editMode){a.splice(i,1);savePhrases(a);renderPhr();return}
+  sendFx('c',a[i]);$('cpanel').style.display='none'};
+$('cform').addEventListener('submit',e=>{e.preventDefault();const v=$('cin').value.trim().slice(0,40);if(!v)return;sendFx('c',v);$('cin').value='';$('cpanel').style.display='none'});
+$('phrAdd').onclick=()=>{const v=$('cin').value.trim().slice(0,40),a=phrases();if(!v||a.length>=MAX_PHRASES||a.includes(v))return;a.push(v);savePhrases(a);$('cin').value='';renderPhr()};
+$('phrEdit').onclick=()=>{editMode=!editMode;renderPhr()};
+
 /* auto-rejoin */
 const c0=qRoom.length==4?qRoom:LS.get('lt_code');
 if(db&&c0&&LS.get('lt_me_'+c0)&&LS.get('lt_name')&&location.search.indexOf('new')<0){
