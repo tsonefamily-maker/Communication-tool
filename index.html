@@ -199,10 +199,45 @@ button:active:not(:disabled){transform:scale(.93);filter:brightness(1.08)}
 .join .box:nth-child(2){animation-delay:.08s}.join .box:nth-child(3){animation-delay:.16s}.join .box:nth-child(4){animation-delay:.24s}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
 </style>
+<style>
+.xm,.lights,.snow{display:none}
+body.xmas .xm{display:inline}
+body.xmas .lights{display:flex}body.xmas .snow{display:block}
+body.xmas{--bg:#b3122e;--bg2:rgba(255,255,255,.16);--card:#fffaf0;--cink:#3b0a14;--ink:#fff;--mut:#ffe3e3;--acc:#f5c542;--hot:#1f8a52;background:linear-gradient(160deg,#c8102e,#9e0f26 45%,#0f5c36 100%);background-size:200% 200%}
+body.xmas::before{background:radial-gradient(circle at 12% 20%,rgba(255,255,255,.18) 0 22px,transparent 23px),radial-gradient(circle at 85% 15%,rgba(245,197,66,.3) 0 34px,transparent 35px),radial-gradient(circle at 70% 70%,rgba(255,255,255,.12) 0 46px,transparent 47px),radial-gradient(circle at 20% 80%,rgba(31,138,82,.35) 0 28px,transparent 29px)}
+body.xmas dialog{--card:#fffaf0;--cink:#3b0a14}
+body.xmas .card{border:3px solid #f5c542}
+body.xmas .card::after{content:"🎄";width:auto;height:auto;right:10px;top:8px;border-radius:0;background:none;opacity:1;font-size:56px;line-height:1;animation:sway 3s ease-in-out infinite alternate;transform-origin:50% 0}
+@keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+body.xmas .main{box-shadow:0 6px 0 #b8860b;background:linear-gradient(180deg,#ffe27a,#f5c542);color:#3b0a14}
+body.xmas .main:active:not(:disabled){box-shadow:0 2px 0 #b8860b}
+body.xmas .deep{box-shadow:0 5px 0 #0d5a33}
+body.xmas .order{background:#1f8a52;color:#fff}
+body.xmas .turn span.on{background:#f5c542;color:#3b0a14}body.xmas .turn span.on b{color:#b3122e}
+body.xmas .cd{background:linear-gradient(160deg,#b3122e,#0f5c36)}
+body.xmas .cd.go{background:linear-gradient(160deg,#ffe27a,#f5c542)}
+body.xmas .cd.go b::before{content:"🔔 "}
+body.xmas .bub{border-color:#1f8a52;color:#3b0a14}body.xmas .bub small{color:#b3122e}body.xmas .bub::after{border-top-color:#1f8a52}
+body.xmas .rxbar{background:rgba(70,8,20,.92)}
+body.xmas .phr button{border-color:#1f8a52}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.snow i{position:absolute;top:-6vh;color:#fff;opacity:.85;font-style:normal;animation:snow var(--d) linear var(--dl) infinite;will-change:transform}
+@keyframes snow{to{transform:translate(var(--x),112vh) rotate(360deg)}}
+.lights{justify-content:space-between;height:22px;margin:-6px 4px 0}
+.lights b{width:10px;height:14px;border-radius:50% 50% 45% 45%;margin-top:6px;animation:blink 1.6s ease-in-out infinite;box-shadow:0 0 10px currentColor;background:currentColor}
+.lights b:nth-child(4n+1){color:#ff3b3b}.lights b:nth-child(4n+2){color:#f5c542;animation-delay:.4s}.lights b:nth-child(4n+3){color:#3ddc84;animation-delay:.8s}.lights b:nth-child(4n){color:#4fc3ff;animation-delay:1.2s}
+@keyframes blink{50%{opacity:.35;box-shadow:none}}
+.wrap{position:relative;z-index:2}
+.thm{position:fixed;right:10px;top:calc(8px + env(safe-area-inset-top));z-index:14;display:none}
+.thsw{background:rgba(255,255,255,.22);color:#fff;font-size:13px;min-height:36px;padding:0 12px;backdrop-filter:blur(4px)}
+@media(prefers-reduced-motion:reduce){.snow{display:none!important}}
+</style>
 </head>
 <body>
+<div class="snow" id="snow" aria-hidden="true"></div>
 <div class="wrap" id="joinView">
-  <header><h1>食卓トークゲーム<small>みんなのスマホでつながる版（v10）</small></h1></header>
+  <header><h1>食卓トークゲーム<span class="xm"> 🎄</span><small>みんなのスマホでつながる版（v11）</small></h1><button class="thsw" id="thsw1" type="button"></button></header>
+  <div class="lights" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
   <div class="join">
     <div class="box">
       <h2>あなたの名前</h2>
@@ -237,9 +272,10 @@ button:active:not(:disabled){transform:scale(.93);filter:brightness(1.08)}
 
 <div class="wrap" id="gameView" style="display:none">
   <header>
-    <h1>食卓トークゲーム<small>みんなのスマホでつながる版</small></h1>
+    <h1>食卓トークゲーム<span class="xm"> 🎄</span><small>みんなのスマホでつながる版</small></h1>
     <div class="hbtns"><button class="order" id="ordBtn" type="button">順番決め</button><button class="ghost" id="setBtn" type="button">招待</button></div>
   </header>
+  <div class="lights" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
   <div class="rbar"><span class="roomtag"><b id="rName" style="letter-spacing:0;color:var(--ink)"></b> 合言葉 <b id="rCode"></b>　<span class="conn" id="conn"></span></span><button class="exit" id="leave2" type="button">部屋を出る</button></div>
   <nav class="tabs" id="tabs" aria-label="モード"></nav>
   <div class="lv" id="lv" role="group" aria-label="深さ"></div>
@@ -260,7 +296,7 @@ button:active:not(:disabled){transform:scale(.93);filter:brightness(1.08)}
       <button class="deep" id="deepBtn" type="button">深掘りする</button>
     </div>
     <button class="main" id="next" type="button">カードを引く</button>
-    <button class="sub" id="qEditBtn" type="button">お題を編集する</button>
+    <div class="row"><button class="sub" id="qEditBtn" type="button">お題を編集する</button><button class="sub" id="thsw2" type="button"></button></div>
   </section>
   <details class="rules">
     <summary>遊び方とルール</summary>
@@ -291,7 +327,7 @@ button:active:not(:disabled){transform:scale(.93);filter:brightness(1.08)}
   <div class="dlg">
     <h2>お題を編集</h2>
     <p>変えたお題は、この部屋の全員のカードに反映されます。</p>
-    <div class="otabs" id="qeMode" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div>
+    <div class="otabs" id="qeMode" style="grid-template-columns:repeat(3,minmax(0,1fr));border-radius:18px"></div>
     <div class="otabs" id="qeLv" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
     <p id="qeNote"></p>
     <div class="qlist" id="qeList"></div>
@@ -365,8 +401,13 @@ const MODES=[
  {id:'yosou',name:'予想',hint:'主役以外の全員が答えを予想してから、本人が発表！'},
  {id:'yubi',name:'指さし',hint:'「せーの！」で当てはまる人を一斉に指さす。'}
 ];
+MODES.push({id:'xmas',name:'クリスマス',hint:'クリスマスの思い出を話そう。聞いた人は「深掘りする」で質問を。'});
 const LV=['軽め','ふつう','深め'];
-const Q={
+const Q={xmas:[
+['子どもの頃、サンタさんに何をお願いした？','クリスマスに食べたいものは？','今年もらってうれしかったものは？','クリスマスソングで一番好きなのは？','サンタは何歳まで信じてた？','理想のクリスマスの過ごし方は？','クリスマスツリーの飾りで好きなものは？','ケーキはショート派？チョコ派？','今年のクリスマスの予定は？','冬になると無性にやりたくなることは？'],
+['今までで一番思い出に残っているクリスマスは？','今年一年で一番うれしかったことは？','今年がんばった自分にプレゼントするなら？','クリスマスにまつわる失敗談は？','ここにいる誰かにプレゼントを贈るなら、誰に何を？','今年出会ってよかった人・もの・ことは？','今年をひと言で表すと？','来年のクリスマスはどうなっていたい？','家族のクリスマスの習慣は？','今年いちばん笑った瞬間は？'],
+['今年、本当はやりたかったけどできなかったことは？','今一番「ありがとう」を伝えたい人は？','サンタに本気でお願いしたい「物じゃないもの」は？','今年の自分に手紙を書くなら、最初の一文は？','来年、変えたいことと変えたくないことは？','今年いちばん心が動いた瞬間は？','大切な人と過ごす時間で一番好きなのは？','この一年で成長したと思うところは？','もし一つだけ奇跡が起きるなら？','ここにいるみんなへのクリスマスメッセージをどうぞ']
+],
 talk:[
 ['最近ちょっと嬉しかったことは？','朝ごはんは何派？こだわりはある？','今いちばん行きたい場所は？','最近ハマっている食べ物は？','休日の理想の過ごし方は？','子どもの頃の好きな遊びは？','カラオケの十八番は？','最近見て良かった動画・映画・ドラマは？','ついつい買ってしまうものは？','自分を動物に例えると？','人生最高のごはんは？','今年いちばん笑った出来事は？','家でいちばん落ち着く場所は？','密かに得意なことは？','最近やめたこと、始めたことは？'],
 ['人生で一番影響を受けた人は？','これまでで一番の失敗談は？','10年前の自分に一言いうなら？','自分の性格で好きなところは？','最近、価値観が変わった出来事は？','仕事（勉強）で一番やりがいを感じる瞬間は？','人からよく言われる意外な一言は？','学生時代の自分はどんなキャラだった？','今年中にやってみたいことは？','元気がない時の立て直し方は？','人生のターニングポイントは？','最近、誰かに感謝したことは？','ずっと続けていることは？','自分ルールを1つ教えて','褒められて一番嬉しかった言葉は？'],
@@ -691,15 +732,15 @@ function confetti(n){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const host=document.querySelector('dialog[open]')||document.body;
   const w=document.createElement('div');w.className='confetti';
-  const C=['#ffd93b','#ff5f7e','#4fd1ff','#7bea6b','#ffffff','#ff8a3d','#b78cff'];
+  const C=document.body.classList.contains('xmas')?['#f5c542','#e3132f','#1f8a52','#ffffff','#f5c542','#3ddc84']:['#ffd93b','#ff5f7e','#4fd1ff','#7bea6b','#ffffff','#ff8a3d','#b78cff'];
   for(let i=0;i<(n||60);i++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.background=C[i%C.length];
     e.style.setProperty('--x',((Math.random()-.5)*30)+'vw');e.style.setProperty('--r',(Math.random()*900-450)+'deg');
     e.style.setProperty('--d',(1.6+Math.random()*1.6)+'s');e.style.setProperty('--dl',(Math.random()*.4)+'s');w.appendChild(e)}
   host.appendChild(w);setTimeout(()=>w.remove(),3800);
 }
 /* ---- スタンプ・コメント（video-call-effects から移植） ---- */
-const STAMPS=[['👍','いいね'],['👏','拍手'],['🙇','ありがとう'],['🙏','お願いします'],['🎉','おめでとう'],['💡','なるほど'],['😂','笑'],['❤️','感謝']];
-const DEFAULT_PHRASES=['ありがとうございます！','よろしくお願いします','助かります','ファイトー！','お疲れ様でした','いい感じですね','はぁ～、疲れた','ガーン・・・'];
+const STAMPS=[['👍','いいね'],['👏','拍手'],['🙇','ありがとう'],['🙏','お願いします'],['🎉','おめでとう'],['💡','なるほど'],['😂','笑'],['❤️','感謝'],['🎄','ツリー'],['🎅','サンタ'],['⛄','雪だるま'],['🎁','プレゼント'],['🔔','ベル'],['🥂','乾杯']];
+const DEFAULT_PHRASES=['メリークリスマス！','かんぱーい！','ありがとうございます！','よろしくお願いします','助かります','ファイトー！','お疲れ様でした','いい感じですね','はぁ～、疲れた','ガーン・・・'];
 const MAX_PHRASES=20,MAX_ACTIVE=80,BUB_SEC=3;
 let fxQ=null,fxSeen=[],fxJoin=0,editMode=false;
 function phrases(){try{const a=JSON.parse(LS.get('lt_phrases')||'null');if(Array.isArray(a))return a}catch(e){}return DEFAULT_PHRASES.slice()}
@@ -762,6 +803,12 @@ $('cform').addEventListener('submit',e=>{e.preventDefault();const v=$('cin').val
 $('phrAdd').onclick=()=>{const v=$('cin').value.trim().slice(0,40),a=phrases();if(!v||a.length>=MAX_PHRASES||a.includes(v))return;a.push(v);savePhrases(a);$('cin').value='';renderPhr()};
 $('phrEdit').onclick=()=>{editMode=!editMode;renderPhr()};
 
+/* テーマ切り替え（端末ごとに記憶） */
+function applyTheme(t){document.body.classList.toggle('xmas',t=='xmas');LS.set('lt_theme',t);const lab=t=='xmas'?'🌈 明るい画面':'🎄 クリスマス';$('thsw1').textContent=lab;$('thsw2').textContent=lab}
+$('thsw1').onclick=$('thsw2').onclick=()=>applyTheme(document.body.classList.contains('xmas')?'bright':'xmas');
+applyTheme(LS.get('lt_theme')||'xmas');
+(function(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const w=$('snow');let h='';
+for(let i=0;i<26;i++){const sz=8+Math.random()*14;h+=`<i style="left:${Math.random()*100}%;font-size:${sz}px;--x:${(Math.random()-.5)*20}vw;--d:${9+Math.random()*9}s;--dl:${-Math.random()*18}s">${i%3?'•':'❄'}</i>`}w.innerHTML=h})();
 /* auto-rejoin */
 const c0=qRoom.length==4?qRoom:LS.get('lt_code');
 if(db&&c0&&LS.get('lt_me_'+c0)&&LS.get('lt_name')&&location.search.indexOf('new')<0){
